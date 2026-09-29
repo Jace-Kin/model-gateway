@@ -1,0 +1,122 @@
+{
+  "task": "Followup consolidation of per-vendor launch-date evidence checks (read-only)",
+  "generatedAt": "2026-09-17T15:11:11+0800",
+  "window": { "from": "2026-09-10", "to": "2026-09-17" },
+  "method": "Consolidation only. Sources: launch-evidence-other.json (checkedAt 2026-09-17T14:33:35+0800) and launch-evidence-aggregators.json (checkedAt 2026-09-17T06:37:51.595Z). No new fetches performed after coordinator stop order; no browser, no keys, no business-code or system-state changes.",
+  "statusLegend": {
+    "verified": "official dated availability announcement found in-window (day precision)",
+    "checked-no-record": "official sources actually fetched and inspected; no in-window launch record found (does not prove absence beyond fetched pages)",
+    "unverified": "could not verify; includes tool failures, unreachable pages, or not substantively checked (budget)"
+  },
+  "channels": [
+    {
+      "channel": "modelscope-api-inference",
+      "status": "unverified",
+      "checkedURLs": ["https://modelscope.cn/docs/model-service/API-Inference/introduction"],
+      "result": "Docs page fetched but rendered only 'ModelScope 魔搭社区' with no launch dates or changelog links. WebSearch failed with provider error on all queries. Live /v1/models needs a key, not called.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "nvidia-nim",
+      "status": "unverified-not-substantively-checked",
+      "checkedURLs": [],
+      "result": "NOT substantively checked (search failed; docs.nvidia.com/nim pages were not fetched to preserve budget). Cannot be called complete. No official NIM availability-date announcement verified; cannot distinguish no-new-model from not-checked.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "sensenova",
+      "status": "unverified-not-substantively-checked",
+      "checkedURLs": [],
+      "result": "NOT substantively checked (search failed; official site/models pages not located or fetched within budget). Cannot be called complete. No official launch-dated announcement found; cannot distinguish no-new-model from not-checked.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "dots-askdiandian",
+      "status": "unverified-not-substantively-checked",
+      "checkedURLs": [],
+      "result": "NOT substantively checked (search failed; no official askdiandian launch announcement reachable via fetch). Upstream model-vendor release dates explicitly excluded as Dots launch evidence. Cannot be called complete.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "agnes-ai",
+      "status": "checked-no-record",
+      "checkedURLs": [
+        "https://agnes-ai.com/zh-Hans/docs/pricing",
+        "https://wiki.agnes-ai.com/llms.txt",
+        "agnes-3.0-flash docs page (via llms.txt index)"
+      ],
+      "result": "Official docs crawled: pricing page has no dates/launch badges; llms.txt index (26 zh pages) contains no changelog/announcement page. agnes-3.0-flash page says 'new generation' with no launch date; only dated text is '截至 2026 年 9 月 11 日' referring to a third-party Artificial Analysis benchmark, not a launch date.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "Zenmux",
+      "status": "unverified",
+      "checkedURLs": [
+        "https://zenmux.ai/changelog",
+        "https://zenmux.ai/docs/api/openai/openai-list-models.html",
+        "https://zenmux.ai/api/v1/models",
+        "https://zenmux.ai/sitemap-blog.xml",
+        "https://zenmux.ai/sitemap-docs.xml",
+        "POST https://zenmux.ai/api/frontend/public/changelog/list (from linked JS chunk)"
+      ],
+      "result": "Changelog page returned HTML but extraction did not yield candidate announcements; public changelog API returned HTTP 500 with attempted payloads (absence NOT established). list-models docs define created as 'The model creation timestamp (Unix timestamp)' - not first availability on Zenmux, so created values not accepted. /api/v1/models returned 189 models; no in-window accepted launch record. Sitemaps inspected.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "HuggingFace Router",
+      "status": "unverified",
+      "checkedURLs": [
+        "https://huggingface.co/docs/inference-providers/index",
+        "https://huggingface.co/changelog",
+        "https://router.huggingface.co/v1/models"
+      ],
+      "result": "Index and changelog inspected; no router created-to-launch definition found. /v1/models returned 143 models, none with created in window, but this cannot prove no models launched on Router. /docs/inference-providers/changelog 404 (not an established official entry).",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "TokenRouter",
+      "status": "unverified",
+      "checkedURLs": [
+        "https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/",
+        "https://www.tokenrouter.com/release-notes/",
+        "https://www.tokenrouter.com/blog/",
+        "https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing?sort_type=5"
+      ],
+      "result": "Official day-0 launch announcement FOUND but out of window: JSON-LD datePublished=2026-08-28T12:00:00.000Z for z-ai/glm-5.3. Exact quote: 'TokenRouter is making a self-hosted endpoint for the model available on day 0' and 'GLM 5.3 is available at no cost on TokenRouter for one week from launch, through September 4.' Excluded from in-window records. Pricing endpoint returned 141 records without launch timestamp fields.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "OrcaRouter",
+      "status": "verified",
+      "checkedURLs": [
+        "https://www.orcarouter.ai/blog/union-alpha-leak",
+        "https://www.orcarouter.ai/blog",
+        "https://docs.orcarouter.ai/llms.txt",
+        "https://api.orcarouter.ai/api/pricing"
+      ],
+      "result": "Official article body explicitly dates OrcaRouter free-tier availability and its own announcement to 17 September 2026. Day precision only; 05:32 UTC is announcement time, not necessarily first service time. JSON-LD datePublished=2026-09-16T15:31:54.319Z is article metadata, not launch timestamp. Model id cross-checked in official pricing API as stealth/union-alpha-free (display_name 'Union Alpha (Free)'). Article mentions earlier anonymous availability; record is the dated official free-tier availability announcement, not proof of earliest callable instant.",
+      "inWindowRecords": [
+        {
+          "model": "stealth/union-alpha-free",
+          "launchedAt": "2026-09-17",
+          "datePrecision": "day",
+          "quote": "As of 17 September 2026 the model is served on OrcaRouter's free tier, announced by our own account at 05:32 UTC",
+          "sourceURL": "https://www.orcarouter.ai/blog/union-alpha-leak"
+        }
+      ]
+    },
+    {
+      "channel": "B.AI",
+      "status": "unverified",
+      "checkedURLs": [
+        "https://docs.b.ai/sitemap.xml",
+        "https://docs.b.ai/llmservice/promotions-and-pricing-notices/",
+        "https://docs.b.ai/llmservice/models/gemini-3-8-flash (app-and-service-availability page also fetched)"
+      ],
+      "result": "Sitemap (91 URLs) inspected; no model-launch changelog located. Gemini page says 'released by Google on September 2, 2026' - upstream release, explicitly excluded. Promotions page has September 12/16 dates but evidence does not establish model launch on B.AI (pricing promotion dates not adopted). /llms.txt returned 403 (blocked only that index).",
+      "inWindowRecords": []
+    }
+  ],
+  "conclusion": "Only 1 verified in-window launch record across all checked channels: OrcaRouter stealth/union-alpha-free on 2026-09-17 (day precision, official announcement). Agnes and (partially) Zenmux/HF-Router/TokenRouter/B.AI/ModelScope official sources were actually fetched with no accepted in-window record. nvidia-nim, sensenova, dots-askdiandian were NOT substantively checked due to search-tool provider errors plus budget limits and remain unverified - they must not be reported as completed. Nothing fabricated; verification gaps and absence-of-evidence are kept distinct.",
+  "searchToolNote": "WebSearch tool returned provider error 'Provider API kind openai-compatible does not encode provider-native WebSearch' on all 4 attempted queries (ModelScope / NVIDIA NIM / SenseNova / Dots); no search results were obtainable, so official-page fetches were used instead, and those three vendors could not be completed."
+}

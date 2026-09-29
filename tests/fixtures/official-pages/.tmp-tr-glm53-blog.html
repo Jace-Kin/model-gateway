@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="/logo-without-title.png" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1,user-scalable=no"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Z.ai released the weights for GLM 5.3 on Hugging Face today. TokenRouter is making a self-hosted endpoint for the model available on day 0, developed together with technology partner Inco AI, and access is free of charge for all accounts during the first week." />
+    <link rel="canonical" href="https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/" />
+    <link
+      rel="preload"
+      href="/assets/PPNeueMontreal-Regular-Cqs83OAP.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/PPNeueMontreal-Medium-C-MSE5-L.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta name="generator" content="new-api" />
+    <title>TokenRouter Announces Day 0 Availability of Self-Hosted GLM 5.3 | TokenRouter</title>
+    <!-- Recover when an open tab references chunks removed by a newer deploy. -->
+    <script>
+      (function () {
+        var failurePattern =
+          /Failed to fetch dynamically imported module|Importing a module script failed|Failed to load module script|error loading dynamically imported module|Unable to preload CSS/i;
+        var recoveryStorageKey = 'tokenrouter:asset-recovery';
+        var recoveryQueryKey = '__tr_asset_retry';
+        var recoveryStarted = false;
+        var recoveryLoad = new URL(window.location.href).searchParams.has(
+          recoveryQueryKey,
+        );
+
+        function messageFrom(value) {
+          if (!value) return '';
+          if (typeof value === 'string') return value;
+          return value.message || String(value);
+        }
+
+        function assetUrlFrom(message) {
+          var match = message.match(
+            /(?:https?:\/\/[^\s"')]+)?\/assets\/[^\s"')]+?\.(?:m?js|css)(?:[?#][^\s"')]*)?/i,
+          );
+          if (!match) return '';
+
+          try {
+            return new URL(match[0], window.location.href).href;
+          } catch (_) {
+            return '';
+          }
+        }
+
+        function entryModuleId() {
+          var entry = document.querySelector('script[type="module"][src]');
+          return entry ? entry.src : window.location.pathname;
+        }
+
+        function rememberRecovery(reason) {
+          var token = entryModuleId() + '|' + (reason || 'module-load');
+
+          try {
+            var previous = JSON.parse(
+              sessionStorage.getItem(recoveryStorageKey) || '[]',
+            );
+            if (!Array.isArray(previous)) previous = [];
+            if (previous.includes(token)) return false;
+
+            previous.push(token);
+            sessionStorage.setItem(
+              recoveryStorageKey,
+              JSON.stringify(previous.slice(-12)),
+            );
+          } catch (_) {
+            // The query marker prevents a persistent failure from reloading in
+            // a loop when sessionStorage is unavailable.
+            if (recoveryLoad) return false;
+          }
+
+          return true;
+        }
+
+        function delay(milliseconds) {
+          return new Promise(function (resolve) {
+            window.setTimeout(resolve, milliseconds);
+          });
+        }
+
+        function hasExpectedContentType(assetUrl, response) {
+          var contentType = response.headers.get('content-type') || '';
+          var pathname = new URL(assetUrl).pathname;
+
+          if (/\.css$/i.test(pathname)) return contentType.includes('text/css');
+          return /(?:java|ecma)script/i.test(contentType);
+        }
+
+        async function refreshFailedAsset(assetUrl) {
+          if (!assetUrl) return false;
+
+          var delays = [0, 800, 1600];
+          for (var index = 0; index < delays.length; index += 1) {
+            await delay(delays[index]);
+            try {
+              var response = await fetch(assetUrl, {
+                cache: 'reload',
+                credentials: 'same-origin',
+              });
+              if (response.ok && hasExpectedContentType(assetUrl, response)) {
+                return true;
+              }
+            } catch (_) {
+              // A short retry covers the deployment propagation window.
+            }
+          }
+
+          return false;
+        }
+
+        async function recoverFromModuleFailure(value) {
+          if (recoveryStarted) return;
+
+          var message = messageFrom(value);
+          var assetUrl = assetUrlFrom(message);
+          var reason = assetUrl || message.slice(0, 240) || 'module-load';
+          recoveryStarted = true;
+          var assetIsReady = await refreshFailedAsset(assetUrl);
+          if (!assetIsReady || !rememberRecovery(reason)) {
+            recoveryStarted = false;
+            return;
+          }
+
+          var reloadUrl = new URL(window.location.href);
+          reloadUrl.searchParams.set(recoveryQueryKey, Date.now().toString());
+          window.location.replace(reloadUrl.href);
+        }
+
+        window.addEventListener('vite:preloadError', function (event) {
+          event.preventDefault();
+          recoverFromModuleFailure(event.payload);
+        });
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var target = event.target;
+            if (
+              target instanceof HTMLLinkElement &&
+              target.rel === 'modulepreload'
+            ) {
+              recoverFromModuleFailure(target.href || event.message);
+              return;
+            }
+
+            if (
+              target instanceof HTMLScriptElement &&
+              target.type === 'module'
+            ) {
+              recoverFromModuleFailure(target.src || event.message);
+              return;
+            }
+
+            if (failurePattern.test(event.message || '')) {
+              recoverFromModuleFailure(event.message);
+            }
+          },
+          true,
+        );
+
+        window.addEventListener('unhandledrejection', function (event) {
+          var message = messageFrom(event.reason);
+          if (failurePattern.test(message)) {
+            event.preventDefault();
+            recoverFromModuleFailure(event.reason);
+          }
+        });
+
+        var visibleUrl = new URL(window.location.href);
+        if (visibleUrl.searchParams.has(recoveryQueryKey)) {
+          visibleUrl.searchParams.delete(recoveryQueryKey);
+          window.history.replaceState(
+            window.history.state,
+            '',
+            visibleUrl.href,
+          );
+        }
+      })();
+    </script>
+    <!--umami-->
+    <!--Google Analytics-->
+    <!-- Google Tag Manager -->
+    <script>
+      (function (w, d, s, l, i) {
+        if (!i || i.charAt(0) === '%') {
+          return;
+        }
+
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-TN87SKLB');
+    </script>
+    <!-- End Google Tag Manager -->
+    <!-- Meta Pixel -->
+    <script>
+      (function (pixelId) {
+        if (!pixelId || pixelId.charAt(0) === '%') {
+          return;
+        }
+
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod
+              ? n.callMethod.apply(n, arguments)
+              : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = true;
+          n.version = '2.0';
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = true;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(
+          window,
+          document,
+          'script',
+          'https://connect.facebook.net/en_US/fbevents.js',
+        );
+
+        fbq('init', pixelId);
+        fbq('track', 'PageView');
+      })('2624300471306346');
+    </script>
+    <!-- End Meta Pixel -->
+    <!-- Microsoft Clarity -->
+    <script>
+      (function (clarityProjectId) {
+        if (!clarityProjectId || clarityProjectId.charAt(0) === '%') {
+          return;
+        }
+
+        (function (c, l, a, r, i, t, y) {
+          c[a] =
+            c[a] ||
+            function () {
+              (c[a].q = c[a].q || []).push(arguments);
+            };
+          t = l.createElement(r);
+          t.async = 1;
+          t.src = 'https://www.clarity.ms/tag/' + i;
+          y = l.getElementsByTagName(r)[0];
+          y.parentNode.insertBefore(t, y);
+        })(window, document, 'clarity', 'script', clarityProjectId);
+      })('x1jr2cpcqy');
+    </script>
+    <!-- End Microsoft Clarity -->
+    <script type="module" crossorigin src="/assets/index-DZn3WP6D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-core-BEv95o1x.js">
+    <link rel="modulepreload" crossorigin href="/assets/i18n-NhQqWxJ9.js">
+    <link rel="modulepreload" crossorigin href="/assets/react-components-0u_fo-2N.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-Cv5GQ1DD.css">
+      <meta property="og:title" content="TokenRouter Announces Day 0 Availability of Self-Hosted GLM 5.3 | TokenRouter" />
+    <meta property="og:description" content="Z.ai released the weights for GLM 5.3 on Hugging Face today. TokenRouter is making a self-hosted endpoint for the model available on day 0, developed together with technology partner Inco AI, and access is free of charge for all accounts during the first week." />
+    <meta property="og:url" content="https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="TokenRouter" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"TokenRouter Announces Day 0 Availability of Self-Hosted GLM 5.3","description":"Z.ai released the weights for GLM 5.3 on Hugging Face today. TokenRouter is making a self-hosted endpoint for the model available on day 0, developed together with technology partner Inco AI, and access is free of charge for all accounts during the first week.","url":"https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/","datePublished":"2026-08-28T12:00:00.000Z","dateModified":"2026-08-28T15:09:29.735Z","author":{"@type":"Organization","name":"TokenRouter"},"publisher":{"@type":"Organization","name":"TokenRouter","url":"https://www.tokenrouter.com/"}}</script>
+  </head>
+
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-TN87SKLB"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <noscript><div class="tr-seo-static" data-prerender-content="complete" data-prerender-route="/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3"><style>
+  .tr-seo-static{min-height:100vh;background:#fff;color:#141821;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .tr-seo-header{border-bottom:1px solid #e2e8f0;padding:18px 24px}
+  .tr-seo-header-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .tr-seo-brand{font-size:20px;font-weight:600;color:#121317;text-decoration:none}
+  .tr-seo-nav{display:flex;flex-wrap:wrap;gap:18px}.tr-seo-nav a,.tr-seo-related a{color:#006fd6}
+  .tr-seo-main{box-sizing:border-box;max-width:1180px;margin:0 auto;padding:48px 24px 72px}
+  .tr-seo-breadcrumb{margin:0 0 20px;color:#687588;font-size:14px}.tr-seo-breadcrumb ol{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.tr-seo-breadcrumb a{color:#006fd6}
+  .tr-seo-main h1{max-width:900px;margin:0;font-size:clamp(38px,6vw,64px);line-height:1.08}
+  .tr-seo-lead{max-width:850px;margin:20px 0 36px;color:#45474d;font-size:19px;line-height:1.65}
+  .tr-seo-content{font-size:16px;line-height:1.7}.tr-seo-content h2{margin-top:40px}.tr-seo-content h3{margin-top:30px}
+  .tr-seo-content pre{overflow:auto;padding:18px;border-radius:10px;background:#f4f6f8}.tr-seo-content table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+  .tr-seo-content th,.tr-seo-content td{border:1px solid #dbe2ea;padding:8px 12px}.tr-seo-content img{max-width:100%;height:auto}
+  .tr-seo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;padding:0;list-style:none}
+  .tr-seo-card{border:1px solid #dbe2ea;border-radius:14px;padding:20px}.tr-seo-card h2{margin:0 0 10px;font-size:20px;overflow-wrap:anywhere}
+  .tr-seo-related{margin-top:48px;padding-top:24px;border-top:1px solid #e2e8f0}.tr-seo-related li{margin:10px 0}
+  @media(max-width:700px){.tr-seo-header-inner{align-items:flex-start;flex-direction:column}.tr-seo-main{padding-top:32px}.tr-seo-nav{gap:12px}}
+</style><header class="tr-seo-header"><div class="tr-seo-header-inner"><a class="tr-seo-brand" href="/">TokenRouter</a><nav class="tr-seo-nav" aria-label="Primary"><a href="/models">Models</a><a href="/docs/tokenrouter-feature-guide/">Docs</a><a href="/blog">Blog</a><a href="/contact-us">Contact</a></nav></div></header><main class="tr-seo-main"><article><h1>TokenRouter Announces Day 0 Availability of Self-Hosted GLM 5.3</h1><p class="tr-seo-lead">Z.ai released the weights for GLM 5.3 on Hugging Face today. TokenRouter is making a self-hosted endpoint for the model available on day 0, developed together with technology partner Inco AI, and access is free of charge for all accounts during the first week.</p><div class="tr-seo-content"><p>Z.ai released the weights for GLM 5.3 on Hugging Face today. TokenRouter is making a self-hosted endpoint for the model available on day 0, developed together with technology partner Inco AI, and access is free of charge for all accounts during the first week.</p>
+<p><strong>Day 0 availability</strong></p>
+<p>TokenRouter serves GLM 5.3 directly from its own Blackwell GPU infrastructure. No requests are proxied to an upstream provider, which is what allows the model to be offered from the day the weights are published rather than at the discretion of a third-party host.</p>
+<p>Integration follows the same pattern as every other model on the platform: a single base URL and API key, with the model identifier z-ai/glm-5.3 .</p>
+<p><strong>Dedicated compute</strong></p>
+<p>The GPU capacity behind this release was provided by TokenRouter. Inco AI’s DFlash2 drafter and NVFP4 checkpoint were trained and benchmarked on TokenRouter Blackwell clusters, and the endpoint now serving production traffic draws from the same pool.</p>
+<p>DFlash2 and NVFP4 are the technology of Inco AI. Complete acceptance-length and decode-speed results are published in their technical write-up at inco.ai.</p>
+<p><strong>Free for the first week</strong></p>
+<p>GLM 5.3 is available at no cost on TokenRouter for one week from launch, through September 4. The promotion covers the full context window and is open to all accounts, new and existing, with no payment method or promotional code required. Standard pricing applies once the period concludes.</p>
+<p>The intent is to give teams an unmetered window in which to evaluate GLM 5.3 against their own workloads and evaluation sets before committing budget to it.</p>
+<p><strong>Getting started</strong></p>
+<pre><code>curl &#39;https://api.tokenrouter.com/v1/chat/completions&#39; \\
+\-H &quot;Authorization: Bearer &lt;YOUR\_API\_KEY&gt;&quot; \\
+\-H &quot;Content-Type: application/json&quot; \\
+\-d &#39;{
+&quot;model&quot;:&quot;z-ai/glm-5.3&quot;,
+&quot;messages&quot;:\[
+{
+&quot;role&quot;:&quot;user&quot;,
+&quot;content&quot;:\[
+{
+&quot;type&quot;:&quot;text&quot;,
+&quot;text&quot;:&quot;Hello, what kind of model are you?&quot;
+}
+\]
+}
+\]
+}
+</code></pre>
+<p>Existing customers need only update the model identifier in their current configuration. New users may register at tokenrouter.com, and promotional access begins as soon as the account is created.</p>
+<p><strong>About TokenRouter</strong></p>
+<p>TokenRouter is an intelligent API gateway that provides a single integration point for leading AI models across text, image, video, and audio. Built for enterprise workloads, it consolidates frontier models behind one OpenAI-compatible interface, a single base URL and a single API key, which removes the fragmentation of running against multiple vendors. As an intelligent control plane it handles orchestration through smart token routing, automatic multi-channel failover backed by 99.95% availability, intelligent caching, and real-time cost governance, all under a strict zero data retention policy.</p>
+</div></article><nav class="tr-seo-related" aria-label="Related pages"><h2>Related pages</h2><ul><li><a href="/blog">All blog posts</a></li></ul></nav></main></div></noscript>
+    <div id="root" name="root-test"></div>
+    <script data-cfasync="false">
+      (function () {
+        var root = document.getElementById('root');
+        if (!root) return;
+
+        // Public SEO content is available in the no-JavaScript fallback below.
+        // JavaScript clients always use the normal application loading state so
+        // they never see a simplified prerendered page before React is ready.
+        root.innerHTML =
+          '<div role="status" aria-label="Loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--semi-color-primary,#0066ff)"><style>@keyframes tokenrouter-loading-spin{to{transform:rotate(360deg)}}</style><svg width="14" height="14" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="display:block;animation:tokenrouter-loading-spin .6s linear infinite"><defs><linearGradient x1="0%" y1="100%" x2="100%" y2="100%" id="tokenrouter-loading-gradient"><stop stop-color="currentColor" stop-opacity="0" offset="0%"></stop><stop stop-color="currentColor" stop-opacity=".5" offset="39.9430698%"></stop><stop stop-color="currentColor" offset="100%"></stop></linearGradient></defs><path d="M34,18 C34,9.163444 26.836556,2 18,2 C11.6597233,2 6.18078805,5.68784135 3.59122325,11.0354951" stroke="url(#tokenrouter-loading-gradient)" stroke-width="4" stroke-linecap="round"></path></svg></div>';
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'none'; object-src 'none'; script-src 'none'; style-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/admin/assets/login.css">
+  <title>找回密码 · Model Gateway</title>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="reset-title">
+      <header>
+        <p>MODEL GATEWAY</p>
+        <h1 id="reset-title">忘记用户密码</h1>
+        <p>工作台账户由管理员统一管理，<strong>不提供网页自助重置</strong>（没有可验证身份的邮件通道，任何人打开本页面都能重置他人密码）。请通过以下途径恢复。</p>
+      </header>
+
+      <ol class="steps">
+        <li>
+          <h2>方式一：联系管理员重置（推荐）</h2>
+          <p>把<strong>你的用户名</strong>告诉管理员，由管理员在本机执行以下操作：</p>
+          <ol class="sub-steps">
+            <li>用管理员 Token 登录工作台（管理登录页 → 输入管理员 Token）</li>
+            <li>进入「设置 → 用户账户」卡片</li>
+            <li>在对应用户那一行点「重置密码」，输入新密码</li>
+          </ol>
+          <p>重置后该账户的所有旧会话立即失效；新密码可从剪贴板直接粘贴给用户。</p>
+        </li>
+        <li>
+          <h2>方式二：本机管理员自助重置</h2>
+          <p>如果你有这台机器的访问权限，可用管理员 Token 登录后在「设置 → 用户管理」重置任意用户密码。</p>
+        </li>
+        <li>
+          <h2>方式三：账户被锁定</h2>
+          <p>连续多次输错密码会临时锁定账户（默认 15 分钟）。若你确信密码正确，<strong>等待锁定期过后再试</strong>，或请管理员在用户管理中点击「解锁」。</p>
+        </li>
+      </ol>
+
+      <footer>
+        <p><a href="/admin/login/user">← 返回用户登录</a></p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# 依赖（项目零运行时依赖，保留以防将来引入工具链）
+node_modules/
+
+# 运行时敏感数据 —— 绝不入库
+config.json
+config.derived.json
+state.json
+metrics.json
+*.log
+gateway.out
+server.out
+archives/
+backups/
+.rollback/
+.secure-tmp/
+*.tmp
+*.tmp.*
+
+# 本地工具/缓存目录
+.zcode/
+.mimosa/
+.playwright-mcp/
+gui-test-screenshots/
+coverage/
+
+# 一次性研究残留（已归置或历史排查产物，不参与运行与发布）
+research/
+
+# 临时输出
+t.log
+check*.log
+testrun*.log
+.cov.txt

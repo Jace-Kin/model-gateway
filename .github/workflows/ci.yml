@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gate:
+    # Windows 优先：ACL/受限临时目录等安全测试只在 Windows 生效（Linux/macOS 自动跳过该组）
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # config.json 含本机凭据且被 gitignore，CI 不校验它（validate:config 仅本地跑）
+      - name: Lint
+        run: npm run lint
+      - name: Offline tests
+        run: npm test
+      - name: Secret scan
+        run: npm run secret:scan
+      - name: Release manifest
+        run: npm run release:check

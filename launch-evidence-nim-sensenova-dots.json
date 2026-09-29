@@ -1,0 +1,135 @@
+{
+  "checkedOn": "2026-09-17",
+  "window": { "from": "2026-09-10", "to": "2026-09-17" },
+  "method": "Public official pages fetched using WebFetch and Node HTTPS; no config keys read, no authenticated requests, no business code modified. WebSearch failed with a provider error. Browser tool reported unavailable in subagent. Crawling stopped as instructed.",
+  "rules": "Require official original text, a date explicitly associated with channel availability, and channel-specific launch semantics. Documentation footer dates, repository activity, upstream releases and bare model catalogs are not launch dates. Access failures do not establish absence.",
+  "channels": [
+    {
+      "channel": "nvidia-nim",
+      "status": "unverified",
+      "launchDate": null,
+      "summary": "Official NIM documentation names added models, but no release-linked date was verified; the checked official blog feed supplied no accepted in-window availability announcement.",
+      "checkedURLs": [
+        { "url": "https://docs.nvidia.com/nim/large-language-models/latest/release-notes.html", "result": "HTTP 200, 103-character meta-refresh stub pointing to about-nim-llm/release-notes.html" },
+        { "url": "https://docs.nvidia.com/nim/large-language-models/latest/about-nim-llm/release-notes.html", "result": "HTTP 200; heading Release 2.0.12, New Models section; only detected full date is footer maintenance date" },
+        { "url": "https://docs.nvidia.com/nim/large-language-models/3.0.0/about-nim-llm/release-notes.html", "result": "HTTP 200; describes Dynamo mode; footer Aug 13, 2026 is not a launch date" },
+        { "url": "https://docs.nvidia.com/nim/large-language-models/2.0.11/about-nim-llm/release-notes.html", "result": "HTTP 200; footer Sep 04, 2026; does not establish any lower bound for 2.0.12 launch" },
+        { "url": "https://docs.nvidia.com/nim/large-language-models/latest/reference/support-matrix.html", "result": "HTTP 200; model support configurations, no verified per-model launch dates" },
+        { "url": "https://docs.nvidia.com/nim/large-language-models/latest/reference/archived-versions.html", "result": "HTTP 200; footer Sep 14, 2026, no verified model launch date" },
+        { "url": "https://developer.nvidia.com/blog/feed", "result": "WebFetch extracted dated feed items; no accepted dated model-addition announcement in the requested window; feed excerpts are not an exhaustive article-body audit" }
+      ],
+      "evidence": [
+        {
+          "sourceURL": "https://docs.nvidia.com/nim/large-language-models/latest/about-nim-llm/release-notes.html",
+          "quote": "This release adds the following models: kimi-k2.6 mistral-small-4-119b-2603 nemotron-3-nano-omni-30b-a3b-reasoning qwen3.5-122b-a10b qwen3.5-397b-a17b",
+          "quoteNormalization": "HTML tags removed; whitespace collapsed",
+          "date": null,
+          "interpretation": "NIM software support addition, not a dated hosted-channel launch. Neither occurrence in the target window nor first hosted API availability is established."
+        },
+        {
+          "sourceURL": "https://docs.nvidia.com/nim/large-language-models/latest/about-nim-llm/release-notes.html",
+          "quote": "A variant of the model-specific NIM container was released for deepseek-v4-pro-0813 .",
+          "date": null,
+          "interpretation": "Container variant release statement without an associated release date; not evidence of first hosted availability."
+        },
+        {
+          "sourceURL": "https://docs.nvidia.com/nim/large-language-models/latest/about-nim-llm/release-notes.html",
+          "quote": "Last updated on Sep 14, 2026.",
+          "date": "2026-09-14",
+          "dateType": "documentation footer maintenance",
+          "acceptedAsLaunchDate": false
+        },
+        {
+          "sourceURL": "https://developer.nvidia.com/blog/feed",
+          "quote": "How Full-Stack NIM Optimizations Deliver 2.5x More Users on Nemotron 3 Ultra",
+          "date": "2026-09-10",
+          "dateType": "feed publication date reported by WebFetch",
+          "interpretation": "Title and extracted summary concern performance optimization; no accepted model-launch statement verified. Full article not fetched under stop instruction.",
+          "acceptedAsLaunchDate": false
+        }
+      ],
+      "inWindowRecords": []
+    },
+    {
+      "channel": "sensenova",
+      "status": "unverified",
+      "launchDate": null,
+      "summary": "Reachable marketing pages lack dated launch announcements; documentation content remained unresolved and the attempted SenseTime newsroom path returned 404, not proof of no announcements.",
+      "checkedURLs": [
+        { "url": "https://www.sensenova.cn/", "result": "WebFetch extracted official homepage and docs/models links" },
+        { "url": "https://www.sensenova.cn/models", "result": "WebFetch extracted model descriptions without model-launch dates" },
+        { "url": "https://platform.sensenova.cn/docs", "result": "HTTP 200, Next.js HTML shell; only title extracted; authentication requirement not established" },
+        { "url": "https://platform.sensenova.cn/robots.txt", "result": "HTTP 200; User-agent: * Disallow: /; crawl directive, not authentication evidence" },
+        { "url": "https://platform.sensenova.cn/sitemap.xml", "result": "HTTP 404, guessed discovery path" },
+        { "url": "https://platform.sensenova.cn/docs/changelog", "result": "HTTP 404, guessed path" },
+        { "url": "https://platform.sensenova.cn/docs/update", "result": "HTTP 404, guessed path" },
+        { "url": "https://platform.sensenova.cn/docs/release-notes", "result": "HTTP 404, guessed path" },
+        { "url": "https://platform.sensenova.cn/models", "result": "HTTP 404, guessed path" },
+        { "url": "https://docs.sensenova.cn/", "result": "TLS connection failed" },
+        { "url": "https://console.sensenova.cn/", "result": "HTTP 404" },
+        { "url": "https://console.sensecore.cn/help", "result": "WebFetch returned no substantive text; no announcement content verified" },
+        { "url": "https://github.com/OpenSenseNova", "result": "Official homepage-linked organization; visible repository activity dates, no accepted channel-launch announcement; individual repository releases not audited" },
+        { "url": "https://www.sensetime.com/cn/news-list", "result": "HTTP 404; official domain, but newsroom path not confirmed; no further URL expansion" },
+        { "url": "https://platform.sensenova.cn/_next/static/chunks/app/(public)/docs/page-69cfb263fc18f405.js", "result": "HTTP 200, 155 characters; no relevant documentation link extracted" },
+        { "url": "https://platform.sensenova.cn/_next/static/chunks/app/(public)/layout-274b3f21c7d1f413.js", "result": "HTTP 200, 226 characters; no relevant documentation link extracted" }
+      ],
+      "evidence": [
+        {
+          "sourceURL": "https://www.sensenova.cn/models",
+          "quote": "新一代生成与编辑一体图片创作模型",
+          "model": "SenseNova U1.5 Lite",
+          "date": null,
+          "interpretation": "Marketing description without a channel-launch date."
+        },
+        {
+          "sourceURL": "https://www.sensenova.cn/models",
+          "quote": "能够交付真实复杂任务的轻量级多模态智能体模型",
+          "model": "SenseNova 6.8 Flash Lite",
+          "date": null,
+          "interpretation": "Marketing description without a channel-launch date."
+        }
+      ],
+      "limitations": "Did not establish whether a public changelog exists elsewhere or inside the rendered documentation. No claim that docs require authentication, that the organization has no releases, or that there were no launches.",
+      "inWindowRecords": []
+    },
+    {
+      "channel": "dots-askdiandian",
+      "status": "unverified",
+      "launchDate": null,
+      "summary": "Checked askdiandian web paths returned SPA shells or connection errors; keyless model catalog has no dates. Public announcement-source existence remains unresolved.",
+      "checkedURLs": [
+        { "url": "https://www.askdiandian.com/", "result": "WebFetch/HTTPS returned SPA shell titled 点点" },
+        { "url": "https://www.askdiandian.com/docs", "result": "HTTP 200, SPA HTML shell, not extracted documentation" },
+        { "url": "https://www.askdiandian.com/docs/api", "result": "HTTP 200, 48585-character SPA HTML shell" },
+        { "url": "https://www.askdiandian.com/docs/index.html", "result": "HTTP 200, 48585-character SPA HTML shell" },
+        { "url": "https://www.askdiandian.com/llms.txt", "result": "HTTP 200, 48585-character SPA HTML shell, not an llms index" },
+        { "url": "https://www.askdiandian.com/about", "result": "HTTP 200, 48585-character SPA HTML shell" },
+        { "url": "https://www.askdiandian.com/notice", "result": "HTTP 200, 48585-character SPA HTML shell" },
+        { "url": "https://www.askdiandian.com/announcement", "result": "HTTP 200, 48585-character SPA HTML shell" },
+        { "url": "https://www.askdiandian.com/news", "result": "HTTP 200, 48585-character SPA HTML shell" },
+        { "url": "https://www.askdiandian.com/pricing", "result": "HTTP 200, 48585-character SPA HTML shell" },
+        { "url": "https://www.askdiandian.com/sitemap.xml", "result": "HTTP 200, SPA HTML rather than sitemap XML" },
+        { "url": "https://www.askdiandian.com/robots.txt", "result": "HTTP 200, HTML SPA body despite text/plain content type" },
+        { "url": "https://askdiandian.com/robots.txt", "result": "TLS connection failed" },
+        { "url": "https://www.askdiandian.com/api/v1/models", "result": "HTTP 200, text/html, 48585-character SPA shell; not JSON" },
+        { "url": "https://note3-prev-api.askdiandian.com/", "result": "HTTP 404" },
+        { "url": "https://note3-prev-api.askdiandian.com/docs", "result": "HTTP 404" },
+        { "url": "https://note3-prev-api.askdiandian.com/v1", "result": "HTTP 404" },
+        { "url": "https://note3-prev-api.askdiandian.com/v1/models", "result": "HTTP 200 without credentials, JSON catalog with dots3-note-prev and no date fields" },
+        { "url": "https://docs.askdiandian.com/", "result": "TLS connection failed" },
+        { "url": "https://api.askdiandian.com/v1/models", "result": "TLS connection failed" }
+      ],
+      "evidence": [
+        {
+          "sourceURL": "https://note3-prev-api.askdiandian.com/v1/models",
+          "quote": "{\"data\":[{\"id\":\"dots3-note-prev\",\"owned_by\":\"system\"}]}",
+          "date": null,
+          "interpretation": "Public catalog presence, not a launch announcement or proof of callable inference; no model date supplied."
+        }
+      ],
+      "limitations": "SPA shell responses do not prove there is no rendered announcement page or public source elsewhere. No need for authentication was established. dots.qq.com was not used; no Tencent attribution inferred.",
+      "inWindowRecords": []
+    }
+  ],
+  "conclusion": "All three channel launch dates remain unverified; zero accepted in-window records. No inference that no models launched or that no announcement source exists. Previous unsupported timestamps, release-window bounds and auth-gating claims are superseded by this file. No further source expansion performed."
+}

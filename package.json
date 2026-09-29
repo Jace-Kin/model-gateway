@@ -1,0 +1,28 @@
+{
+  "name": "model-gateway",
+  "version": "2.0.0",
+  "description": "多供应商大模型统一网关：智能路由 + 动态降级 + 令牌管理 + 用量看板 + 渠道自愈 + 配置热重载",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-engineering-gates.js",
+    "test:unit": "node test-engineering-gates.js --group unit",
+    "test:ui": "node test-engineering-gates.js --group ui",
+    "test:integration": "node test-engineering-gates.js --group integration",
+    "test:governance": "node test-engineering-gates.js --group governance",
+    "test:offline": "node test-engineering-gates.js --group offline",
+    "test:browser": "node test-engineering-gates.js --group browser",
+    "test:coverage": "node test-engineering-gates.js --coverage",
+    "lint": "node scripts/lint.js",
+    "validate:config": "node scripts/validate-config.js",
+    "test:acceptance": "node --test test-launch-evidence-acceptance.js",
+    "live": "node verify-live-launch-sources.js",
+    "secret:scan": "node scripts/secret-scan.js",
+    "release:check": "node scripts/build-release-manifest.js --check",
+    "check": "npm run lint && npm run validate:config && npm test && npm run secret:scan && npm run release:check",
+    "check:ci": "npm run lint && npm test && npm run secret:scan && npm run release:check"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

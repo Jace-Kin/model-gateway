@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'none'; object-src 'none'; script-src 'none'; style-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/admin/assets/login.css">
+  <title>管理登录 · Model Gateway</title>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="login-title">
+      <header>
+        <p>MODEL GATEWAY</p>
+        <h1 id="login-title">进入管理控制台</h1>
+        <p>使用管理员凭据继续。登录凭据仅用于建立受保护的管理会话。</p>
+      </header>
+
+      <form id="login-form" method="post" action="/admin/login" accept-charset="utf-8">
+        <input type="hidden" name="next" value="/admin">
+        <label for="token">管理员 Token</label>
+        <input
+          id="token"
+          name="token"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          aria-describedby="token-help"
+        >
+        <p id="token-help">Token 区分大小写，提交后不会被浏览器保存为可读内容。</p>
+        <button type="submit">安全登录</button>
+      </form>
+
+      <nav aria-label="其他操作">
+        <p><a href="/admin/login/change">修改 Token</a> · <a href="/admin/login/reset">忘记 Token？</a></p>
+        <p class="nav-separated"><a href="/admin/login/user">使用工作台账户登录 →</a></p>
+      </nav>
+
+      <footer>
+        <p>会话在闲置 60 分钟后或创建 8 小时后失效。</p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

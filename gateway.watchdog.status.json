@@ -1,0 +1,14 @@
+{
+  "updatedAt": "2026-09-26T13:03:36.197Z",
+  "startedAt": "2026-09-26T02:14:17.016Z",
+  "totalRestarts": 7,
+  "recentRestarts": 1,
+  "crashLoop": false,
+  "backoffMs": 1000,
+  "stable": false,
+  "childStartedAt": "2026-09-26T11:11:04.298Z",
+  "lastExit": {
+    "reason": "子进程退出 code=1073807364 signal=null",
+    "at": "2026-09-26T13:03:36.146Z"
+  }
+}

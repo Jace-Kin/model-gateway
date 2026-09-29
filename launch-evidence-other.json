@@ -1,0 +1,55 @@
+{
+  "task": "Per-vendor official launch-date evidence check (read-only)",
+  "window": { "from": "2026-09-10", "to": "2026-09-17", "note": "near-7-day window, current date 2026-09-17" },
+  "generatedAt": "2026-09-17T14:33:35+0800",
+  "method": "WebSearch attempts + WebFetch of official docs/endpoints; no browser, no API keys, no business code changed",
+  "searchScopeNote": "WebSearch tool returned provider error 'Provider API kind openai-compatible does not encode provider-native WebSearch' on all 4 queries (ModelScope / NVIDIA NIM / SenseNova / Dots) - no search results could be obtained. Direct fetches of official pages performed instead.",
+  "channels": [
+    {
+      "channel": "modelscope-api-inference",
+      "endpointHint": "https://api-inference.modelscope.cn/v1/models (requires API key, not called per constraints)",
+      "sourceURL": "https://modelscope.cn/docs/model-service/API-Inference/introduction",
+      "checkedAt": "2026-09-17T14:33:35+0800",
+      "status": "unverified",
+      "reason": "WebSearch unavailable (provider error). Official docs page https://modelscope.cn/docs/model-service/API-Inference/introduction fetched: page rendered only 'ModelScope 魔搭社区' with no launch dates, no new-model announcements, no changelog links. Live /v1/models requires a key and was not called. No official launch-dated announcement found.",
+      "records": []
+    },
+    {
+      "channel": "nvidia-nim",
+      "endpointHint": "https://integrate.api.nvidia.com/v1/models (known to return 1993 placeholder models, unusable as launch evidence; requires key, not called)",
+      "sourceURL": null,
+      "checkedAt": "2026-09-17T14:33:35+0800",
+      "status": "unverified",
+      "reason": "WebSearch unavailable (provider error) so no official NIM release-notes page could be located within budget. Docs pages under docs.nvidia.com/nim were not fetched to preserve budget for official-domain evidence. No official announcement stating NIM availability dates was verified.",
+      "records": []
+    },
+    {
+      "channel": "agnes-ai",
+      "endpointHint": "https://agnes-ai.com official docs; API apihub.agnes-ai.com",
+      "sourceURL": "https://wiki.agnes-ai.com/llms.txt",
+      "checkedAt": "2026-09-17T14:33:35+0800",
+      "status": "unverified",
+      "reason": "Official docs fully crawled: pricing page (agnes-ai.com/zh-Hans/docs/pricing) contains no dates, no new-launch badges; full docs index (wiki.agnes-ai.com/llms.txt, 26 zh pages) contains NO changelog/announcement/release-notes page at all; newest-generation model page agnes-3.0-flash states 'new generation' but gives no launch date - only dated text is '截至 2026 年 9 月 11 日' referring to third-party Artificial Analysis benchmark publication, which is NOT a launch date. No official launch-time evidence exists in Agnes docs.",
+      "records": []
+    },
+    {
+      "channel": "sensenova",
+      "endpointHint": "https://token.sensenova.cn/v1 (requires API key, not called per constraints)",
+      "sourceURL": null,
+      "checkedAt": "2026-09-17T14:33:35+0800",
+      "status": "unverified",
+      "reason": "WebSearch unavailable (provider error); official site/models pages could not be located or fetched within remaining budget. No official launch-dated announcement found.",
+      "records": []
+    },
+    {
+      "channel": "dots-askdiandian",
+      "endpointHint": "https://note3-prev-api.askdiandian.com (configured vendor domain)",
+      "sourceURL": null,
+      "checkedAt": "2026-09-17T14:33:35+0800",
+      "status": "unverified",
+      "reason": "WebSearch unavailable (provider error). Per task constraint, upstream model-vendor release dates must NOT be reused as Dots launch dates, and no official askdiandian launch announcement was reachable via fetch. Unverified.",
+      "records": []
+    }
+  ],
+  "conclusion": "No verified near-7-day launch entries for any of the 5 channels. All channels recorded as unverified with reasons; nothing fabricated."
+}

@@ -1,0 +1,310 @@
+{
+  "checkedAt": "2026-09-17T07:28:41.884Z",
+  "sources": {
+    "bailian": {
+      "url": "https://help.aliyun.com/zh/model-studio/newly-released-models",
+      "status": "fetched-live",
+      "bytes": 1133328
+    },
+    "google": {
+      "url": "https://ai.google.dev/gemini-api/docs/changelog?hl=en",
+      "status": "fetched-live",
+      "bytes": 163106
+    },
+    "openrouter": {
+      "url": "https://openrouter.ai/api/v1/models",
+      "status": "fetched-live",
+      "bytes": 736057
+    }
+  },
+  "comparisons": [
+    {
+      "provider": "openrouter",
+      "expectedCount": 13,
+      "gatewayCount": 13,
+      "missing": [],
+      "unexpected": [],
+      "records": [
+        {
+          "model": "stealth/union-alpha",
+          "gatewayDate": "2026-09-16T14:42:03.000Z",
+          "officialCreated": 1789569723,
+          "match": true
+        },
+        {
+          "model": "~deepseek/deepseek-pro-latest",
+          "gatewayDate": "2026-09-14T15:19:34.000Z",
+          "officialCreated": 1789399174,
+          "match": true
+        },
+        {
+          "model": "~deepseek/deepseek-flash-latest",
+          "gatewayDate": "2026-09-14T15:19:10.000Z",
+          "officialCreated": 1789399150,
+          "match": true
+        },
+        {
+          "model": "inference-net/schematron-v2-turbo",
+          "gatewayDate": "2026-09-12T01:35:49.000Z",
+          "officialCreated": 1789176949,
+          "match": true
+        },
+        {
+          "model": "inference-net/schematron-v2-small",
+          "gatewayDate": "2026-09-12T01:35:33.000Z",
+          "officialCreated": 1789176933,
+          "match": true
+        },
+        {
+          "model": "~openai/gpt-astra-latest",
+          "gatewayDate": "2026-09-11T12:48:52.000Z",
+          "officialCreated": 1789130932,
+          "match": true
+        },
+        {
+          "model": "~openai/gpt-sol-latest",
+          "gatewayDate": "2026-09-11T12:48:48.000Z",
+          "officialCreated": 1789130928,
+          "match": true
+        },
+        {
+          "model": "~openai/gpt-terra-latest",
+          "gatewayDate": "2026-09-11T12:48:45.000Z",
+          "officialCreated": 1789130925,
+          "match": true
+        },
+        {
+          "model": "~openai/gpt-luna-latest",
+          "gatewayDate": "2026-09-11T12:48:42.000Z",
+          "officialCreated": 1789130922,
+          "match": true
+        },
+        {
+          "model": "sakana/fugu-ultra-v2",
+          "gatewayDate": "2026-09-11T05:43:03.000Z",
+          "officialCreated": 1789105383,
+          "match": true
+        },
+        {
+          "model": "sakana/fugu-max",
+          "gatewayDate": "2026-09-11T05:32:51.000Z",
+          "officialCreated": 1789104771,
+          "match": true
+        },
+        {
+          "model": "inclusionai/ling-3.0-flash-vl",
+          "gatewayDate": "2026-09-10T16:01:54.000Z",
+          "officialCreated": 1789056114,
+          "match": true
+        },
+        {
+          "model": "inclusionai/ling-3.0-flash-vl:free",
+          "gatewayDate": "2026-09-10T16:01:54.000Z",
+          "officialCreated": 1789056114,
+          "match": true
+        }
+      ]
+    },
+    {
+      "provider": "google",
+      "quote": "id=\"09-15-2026\" data-text=\"September 15, 2026\" tabindex=\"-1\">September 15, 2026 Gemini 3.8 Live and Gemini 3.8 Live Extended Thinking generally available (GA) : Released two new audio-to-audio models for real-time voice applications using the Live API: Gemini 3.8 Live ( gemini-3.8-live ): The default option for most low-latency voice agent experiences and real-time dialogue without reasoning delays. Features interleaved reasoning, default asynchronous function calling, and full session client content updates. Gemini 3.8 Live Extended Thinking ( gemini-3.8-live-extended-thinking ): High-reasoning audio-to-audio model supporting background reasoning during live audio interactions, recommended when higher background reasoning is required. To get started, see the Live API guide , the Capabilities guide , and the Thinking guide .",
+      "records": [
+        {
+          "model": "gemini-3.8-live",
+          "officialDate": "2026-09-15",
+          "upstreamPresent": true,
+          "gatewayDate": "2026-09-15T00:00:00.000Z",
+          "match": true
+        },
+        {
+          "model": "gemini-3.8-live-extended-thinking",
+          "officialDate": "2026-09-15",
+          "upstreamPresent": true,
+          "gatewayDate": "2026-09-15T00:00:00.000Z",
+          "match": true
+        }
+      ]
+    },
+    {
+      "provider": "bailian",
+      "sourceHasLaunchSection": true,
+      "officialDate": "2026-09-13",
+      "matchingRows": 12,
+      "quote": "文本生成、深度思考、视觉理解 2026-09-13 deepseek-v4.1-flash DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，以 552B 总参数 MoE 实现越级智能，在多项基准上超越包括 DeepSeek-V4-Pro 在内的主流旗舰模型。采用 Causal Encoder-Decoder 非对称架构，输入激活仅 8B、输出激活 16B，并具备原生多模态视觉理解能力。KV Cache 压缩至上一代 HBM 的 1/4、SSD 的 1/8，显著降低长上下文与 Agent 任务成本。支持 1M 上下文与 384K 最大输出，兼顾高吞吐、低延迟与极致性价比。",
+      "records": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "gatewayDate": "2026-09-13T00:00:00.000Z",
+          "match": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Google: exact September 15 announcement and gateway items checked; not an exhaustive historical first-ID audit.",
+    "Official sources are fetched directly in this run; gateway state uses its normal 5-minute source cache. Unknown dates do not establish absence of an announcement. Bailian launch evidence does not verify ModelScope launch time."
+  ],
+  "gatewayCheckedAt": "2026-09-17T07:29:16.383Z",
+  "sameModelOtherChannels": [
+    {
+      "provider": "bailian",
+      "model": "deepseek-v4.1-flash",
+      "launchedAt": "2026-09-13T00:00:00.000Z",
+      "createdAt": "2026-09-13T00:00:00.000Z",
+      "sourceURL": "https://help.aliyun.com/zh/model-studio/newly-released-models"
+    },
+    {
+      "provider": "modelscope",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "launchedAt": null,
+      "createdAt": "2026-09-14T11:44:52.000Z",
+      "sourceURL": "https://api-inference.modelscope.cn/v1/models"
+    }
+  ],
+  "providerStatuses": [
+    {
+      "provider": "bigmodel-sub",
+      "status": "disabled",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": null,
+      "error": "订阅渠道目录需要专用授权适配"
+    },
+    {
+      "provider": "claude-sub",
+      "status": "disabled",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": null,
+      "error": "订阅渠道目录需要专用授权适配"
+    },
+    {
+      "provider": "agnes",
+      "status": "unknown_date",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:03.403Z",
+      "error": null
+    },
+    {
+      "provider": "sensenova",
+      "status": "unknown_date",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:02.217Z",
+      "error": null
+    },
+    {
+      "provider": "zai",
+      "status": "ok",
+      "dateVerified": true,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:18.501Z",
+      "error": null
+    },
+    {
+      "provider": "bigmodel",
+      "status": "ok",
+      "dateVerified": true,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:02.269Z",
+      "error": null
+    },
+    {
+      "provider": "google",
+      "status": "ok",
+      "dateVerified": true,
+      "count": 2,
+      "checkedAt": "2026-09-17T07:25:19.072Z",
+      "error": null
+    },
+    {
+      "provider": "openrouter",
+      "status": "ok",
+      "dateVerified": true,
+      "count": 13,
+      "checkedAt": "2026-09-17T07:25:28.471Z",
+      "error": null
+    },
+    {
+      "provider": "huggingface",
+      "status": "ok",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:18.761Z",
+      "error": null
+    },
+    {
+      "provider": "zenmux",
+      "status": "ok",
+      "dateVerified": false,
+      "count": 4,
+      "checkedAt": "2026-09-17T07:25:18.934Z",
+      "error": null
+    },
+    {
+      "provider": "dots",
+      "status": "unknown_date",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:18.618Z",
+      "error": null
+    },
+    {
+      "provider": "orcarouter",
+      "status": "ok",
+      "dateVerified": false,
+      "count": 1,
+      "checkedAt": "2026-09-17T07:25:19.804Z",
+      "error": null
+    },
+    {
+      "provider": "bai",
+      "status": "unknown_date",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:19.946Z",
+      "error": null
+    },
+    {
+      "provider": "nvidia",
+      "status": "unknown_date",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": "2026-09-17T07:25:19.543Z",
+      "error": null
+    },
+    {
+      "provider": "siliconflow",
+      "status": "error",
+      "dateVerified": false,
+      "count": 0,
+      "checkedAt": null,
+      "error": "HTTP 401"
+    },
+    {
+      "provider": "modelscope",
+      "status": "ok",
+      "dateVerified": false,
+      "count": 3,
+      "checkedAt": "2026-09-17T07:25:19.129Z",
+      "error": null
+    },
+    {
+      "provider": "bailian",
+      "status": "ok",
+      "dateVerified": true,
+      "count": 1,
+      "checkedAt": "2026-09-17T07:25:20.333Z",
+      "error": null
+    },
+    {
+      "provider": "tokenrouter",
+      "status": "ok",
+      "dateVerified": false,
+      "count": 2,
+      "checkedAt": "2026-09-17T07:25:20.896Z",
+      "error": null
+    }
+  ]
+}

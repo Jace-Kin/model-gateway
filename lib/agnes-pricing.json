@@ -1,0 +1,73 @@
+{
+  "fetchedAt": "2026-09-08",
+  "source": "agnes-ai.com/doc/pricing",
+  "models": {
+    "agnes-2.5-flash": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "note": "agnes-2.5-flash 输入/输出当前均免费"
+    },
+    "agnes-2.5-pro": {
+      "priceIn": 0.45,
+      "priceOut": 0.9
+    },
+    "agnes-2.5-pro-beta": {
+      "priceIn": 0.1,
+      "priceOut": 0.3
+    },
+    "agnes-2.5-pro-alpha": {
+      "priceIn": 0.45,
+      "priceOut": 0.9,
+      "deprecated": true
+    },
+    "agnes-2.0-flash": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "deprecated": true
+    },
+    "agnes-image-2.0-flash": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "note": "图片模型当前全部免费"
+    },
+    "agnes-image-2.1-flash": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "note": "图片模型当前全部免费"
+    },
+    "agnes-image-2.5-flash": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "note": "图片模型当前全部免费"
+    },
+    "agnes-video-v2.0": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "note": "视频模型当前免费"
+    },
+    "agnes-video-2.5": {
+      "priceIn": 0.025,
+      "priceOut": 0.04,
+      "perSecond": true,
+      "note": "720P $0.025/秒, 1080P $0.040/秒（按秒计费非按 token）"
+    },
+    "agnes-video-2.5-flash": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "note": "限时免费"
+    },
+    "agnes-3.0-flash": {
+      "priceIn": 0,
+      "priceOut": 0,
+      "free": true,
+      "note": "输入/输出当前均免费（当前优惠）"
+    }
+  }
+}

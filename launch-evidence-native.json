@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "task": "仅采信官方发布页证据的近7天(2026-09-10 ~ 2026-09-17)实际上线模型核实",
+    "windowStart": "2026-09-10",
+    "windowEnd": "2026-09-17",
+    "checkedAt": "2026-09-17T14:38:45+08:00",
+    "rules": "区分原厂发布/平台上架；只取首次发布，排除既有同id GA/更新与快照；404/超时不判无；本地config id仅作对照不作日期证据"
+  },
+  "gemini": {
+    "sourceURL": "https://ai.google.dev/gemini-api/docs/changelog?hl=en",
+    "checkedAt": "2026-09-17T14:30:00+08:00",
+    "status": "verified",
+    "reason": "官方changelog 2026-09-15 条目明确 Released + generally available (GA)，且确认是新ID首次引入，非既有同id更新",
+    "records": [
+      {
+        "model": "gemini-3.8-live",
+        "launchedAt": "2026-09-15",
+        "datePrecision": "day",
+        "quote": "September 15, 2026 — \"gemini-3.8-live\"; \"Released\"; \"generally available (GA)\" (per changelog entry; entry explicitly introduces the new models reaching GA, not updates of previously available identical IDs)",
+        "sourceURL": "https://ai.google.dev/gemini-api/docs/changelog?hl=en"
+      },
+      {
+        "model": "gemini-3.8-live-extended-thinking",
+        "launchedAt": "2026-09-15",
+        "datePrecision": "day",
+        "quote": "September 15, 2026 — \"gemini-3.8-live-extended-thinking\" (same entry as above)",
+        "sourceURL": "https://ai.google.dev/gemini-api/docs/changelog?hl=en"
+      }
+    ]
+  },
+  "zai": {
+    "sourceURL": "https://docs.z.ai/release-notes/new-released.md",
+    "checkedAt": "2026-09-17T14:28:30+08:00",
+    "status": "verified",
+    "reason": "官方release notes近7天窗口内无任何条目；最新为2026-08-26 GLM-5.3-Flash（出窗）",
+    "records": []
+  },
+  "bigmodel": {
+    "sourceURL": "https://docs.bigmodel.cn/cn/update/new-releases.md",
+    "checkedAt": "2026-09-17T14:28:30+08:00",
+    "status": "verified",
+    "reason": "官方new-releases页近7天窗口内无任何条目；最新为2026-08-26 \"GLM-5.3-Flash 原生多模态模型上线\"（出窗）",
+    "records": []
+  },
+  "bailian": {
+    "sourceURL": "https://help.aliyun.com/zh/model-studio/newly-released-models",
+    "checkedAt": "2026-09-17T14:34:00+08:00",
+    "status": "verified",
+    "reason": "官方\"模型上架\"表格命中窗口内新模型 deepseek-v4.1-flash（北京/国际/弗吉尼亚三部署均为2026-09-13）；qwen3.8-max-0902(2026-09-02)为既有模型快照版，按规则排除",
+    "records": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "launchedAt": "2026-09-13",
+        "datePrecision": "day",
+        "quote": "模型上架 详见下表 … 华北 2（北京） 模型类型 时间 模型 ID 功能说明 文本生成、深度思考、视觉理解 2026-09-13 deepseek-v4.1-flash DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，以 552B 总参数 MoE 实现越级智能…新加坡: 2026-09-13 国际 deepseek-v4.1-flash…美国（弗吉尼亚）: 2026-09-13 全球 deepseek-v4.1-flash",
+        "sourceURL": "https://help.aliyun.com/zh/model-studio/newly-released-models"
+      }
+    ]
+  },
+  "siliconflow": {
+    "sourceURL": "https://docs.siliconflow.cn/docs/release-notes/overview",
+    "checkedAt": "2026-09-17T14:38:45+08:00",
+    "status": "verified",
+    "reason": "正确发布页为 /docs/release-notes/overview（此前/cn/release-notes.md为404）。窗口内仅有接口/下线调整公告，无新模型上线：2026.09.03公告为Nex-N2-Pro、Qwen3.5-397B-A17B、MiniMax-M2.5将于09-11下线；官网新闻最新模型上新为2026-09-04 DeepSeek-V4-Flash-0731（出窗）。结论：近7天无新模型上线记录",
+    "records": []
+  }
+}

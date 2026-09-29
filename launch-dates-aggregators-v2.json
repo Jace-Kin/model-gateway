@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "checkedDate": "2026-09-17",
+    "scope": ["bai", "tokenrouter", "orcarouter"],
+    "policy": "Accept explicit dates on supplier-owned detail pages or official dated availability announcements; first-ever availability proof is not required. B.AI Overview upstream released/announced dates are accepted as supplier_publish_time specifically for B.AI, not generalized to other suppliers.",
+    "window": {"from": "2026-09-10", "to": "2026-09-17", "precision": "inclusive calendar dates"},
+    "businessCodeModified": false,
+    "credentialsRead": false,
+    "browserUsed": false,
+    "requestTimeoutSeconds": 20,
+    "publicRequestCommands": 11,
+    "budgetDeviation": "The final attempted notices GET exceeded the requested ten-request limit by one. No further requests were made after the coordinator stop instruction. Some B.AI curl commands enabled redirects; hop counts and HTTP statuses were not retained. Do not interpret saved HTML alone as a verified HTTP 200.",
+    "limitations": "Partial sample, not a complete catalog audit. No exact first-callable timestamps established. Previous evidence classifications are superseded only for these records under the user's new policy. Total five-minute compliance was not established.",
+    "inputs": ["H:/08_AI Agent/website/model-gateway/launch-evidence-remaining-final.json", "H:/08_AI Agent/website/model-gateway/launch-evidence-aggregators.json"]
+  },
+  "channels": {
+    "orcarouter": {
+      "status": "verified_integratable_announcement",
+      "sourceURL": "https://www.orcarouter.ai/blog/union-alpha-leak",
+      "rawHTMLPath": "H:/08_AI Agent/website/model-gateway/.tmp-orca-union-alpha-leak.html",
+      "structure": {
+        "bodySelector": "article.blog-article",
+        "modelLink": "https://www.orcarouter.ai/models/stealth/union-alpha-free",
+        "modelIdExtraction": "Resolve the anchor in the dated availability paragraph and strip /models/ from its URL pathname.",
+        "dateExtraction": "Decode entities, join paragraph text nodes with normalized whitespace, and match As of 17 September 2026 in the same paragraph as the model link and free-tier availability statement.",
+        "jsonLDSelector": "script[type='application/ld+json']",
+        "jsonLDTypes": ["BreadcrumbList", "BlogPosting"],
+        "jsonLDArticleBodyPresent": false,
+        "datePublished": "2026-09-16T15:31:54.319Z",
+        "dateModified": "2026-09-17T06:24:57.185Z",
+        "metadataWarning": "Iterate all JSON-LD blocks; first block is BreadcrumbList. Article publication and modification dates are not the adopted availability announcement date."
+      },
+      "records": [{
+        "model": "stealth/union-alpha-free",
+        "date": "2026-09-17",
+        "dateBasis": "availability_announcement_date",
+        "dateLabel": "官方免费可用性公告日期",
+        "datePrecision": "day",
+        "inWindow": true,
+        "accepted": true,
+        "sourceURL": "https://www.orcarouter.ai/blog/union-alpha-leak",
+        "quote": "As of 17 September 2026 the model is served on OrcaRouter's free tier, announced by our own account at 05:32 UTC",
+        "identityEvidence": "The availability sentence links directly to https://www.orcarouter.ai/models/stealth/union-alpha-free.",
+        "firstAvailableAt": null,
+        "note": "05:32 UTC is the announcement time. Article mentions earlier anonymous availability; this record is not first-ever availability."
+      }],
+      "generalModelDetailDateCoverage": "Not established. No additional Orca detail-page requests performed; this single announcement is directly integratable."
+    },
+    "bai": {
+      "status": "supplier_detail_dates_verified_partial_identity_mapping",
+      "sourceURL": "https://docs.b.ai/llmservice/models/gemini-3-8-flash",
+      "structure": {
+        "headingSelector": "h2#overview",
+        "headingHTML": "<h2 class=\"anchor anchorWithStickyNavbar_LWe7\" id=\"overview\">",
+        "dateExtraction": "Extract the Overview section's introductory paragraph, normalize HTML text, then parse released by ... on Month D, YYYY or announced on Month D, YYYY. Do not parse dates from promotion banners or other sections.",
+        "dateType": "Explicit human-readable prose date, not an observed JSON publish_time field.",
+        "discovery": "Use official model links in the existing page navigation; three model detail pages were fetched from observed links.",
+        "coverage": "3 of 3 sampled Overview sections contain an explicit released/announced date. This supports a reusable prose pattern, not a universal field or all-model completeness claim."
+      },
+      "records": [
+        {
+          "model": null,
+          "modelName": "Gemini 3.8 Flash",
+          "detailSlug": "gemini-3-8-flash",
+          "modelIdVerified": false,
+          "date": "2026-09-02",
+          "dateBasis": "supplier_publish_time",
+          "dateLabel": "供应商详情页标注发布日期（原厂发布日期）",
+          "datePrecision": "day",
+          "acceptedDate": true,
+          "readyForExactModelIdIntegration": false,
+          "inWindow": false,
+          "sourceURL": "https://docs.b.ai/llmservice/models/gemini-3-8-flash",
+          "quote": "Gemini 3.8 Flash is a generally available Gemini 3-series model released by Google on September 2, 2026.",
+          "blocker": "The fetched page establishes the model name and date, but no explicit API model ID was extracted. Do not equate documentation slug with API model ID."
+        },
+        {
+          "model": null,
+          "modelName": "GLM-5.3-Flash",
+          "detailSlug": "glm-5-3-flash",
+          "modelIdVerified": false,
+          "date": "2026-08-26",
+          "dateBasis": "supplier_publish_time",
+          "dateLabel": "供应商详情页标注发布日期（原厂发布日期）",
+          "datePrecision": "day",
+          "acceptedDate": true,
+          "readyForExactModelIdIntegration": false,
+          "inWindow": false,
+          "sourceURL": "https://docs.b.ai/llmservice/models/glm-5-3-flash",
+          "quote": "GLM-5.3-Flash is an open-weight, natively multimodal model released by Z.AI on August 26, 2026 as the Flash-tier member of the GLM-5 family.",
+          "excludedDate": "The offer begins at 10:00 on September 12, 2026 (Singapore Time, UTC+8).",
+          "blocker": "API model ID not explicitly extracted. September 12 is a discount effective date and is not adopted as the Overview release date."
+        },
+        {
+          "model": "kimi-k3",
+          "modelName": "Kimi K3",
+          "modelIdVerified": true,
+          "date": "2026-07-16",
+          "dateBasis": "supplier_publish_time",
+          "dateLabel": "供应商详情页标注公告日期（原厂公告日）",
+          "datePrecision": "day",
+          "acceptedDate": true,
+          "readyForExactModelIdIntegration": true,
+          "inWindow": false,
+          "sourceURL": "https://docs.b.ai/llmservice/models/kimi-k3",
+          "quote": "Kimi K3 is Moonshot AI's flagship model, announced on July 16, 2026. Available through the API as kimi-k3",
+          "identityStructure": "Overview paragraph includes <code>kimi-k3</code>."
+        }
+      ],
+      "blockers": ["No complete model catalog date coverage check within this task.", "Exact API ID mapping remains unresolved for Gemini and GLM samples.", "Attempted https://docs.b.ai/llmservice/models/ returned XML AccessDenied; this does not invalidate fetched individual pages."]
+    },
+    "tokenrouter": {
+      "status": "historical_announcement_integratable_release_notes_source_partially_located",
+      "sourceURL": "https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/",
+      "records": [{
+        "model": "z-ai/glm-5.3",
+        "modelIdVerified": true,
+        "date": "2026-08-28",
+        "dateBasis": "availability_announcement_date",
+        "dateLabel": "官方自托管可用性公告日期",
+        "datePrecision": "day",
+        "accepted": true,
+        "inWindow": false,
+        "sourceURL": "https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/",
+        "quote": "TokenRouter is making a self-hosted endpoint for the model available on day 0",
+        "identityQuote": "Integration follows the same pattern as every other model on the platform: a single base URL and API key, with the model identifier z-ai/glm-5.3.",
+        "additionalQuote": "GLM 5.3 is available at no cost on TokenRouter for one week from launch, through September 4.",
+        "datePublished": "2026-08-28T12:00:00.000Z",
+        "dateModified": "2026-08-28T15:09:29.735Z",
+        "firstAvailableAt": null,
+        "structure": "HTML rendered article content under .tr-seo-content plus script[type='application/ld+json'] with @type BlogPosting and datePublished. Match explicit day-0 availability and exact model identifier; adopt datePublished's UTC calendar day only, not exact first service instant."
+      }],
+      "releaseNotes": {
+        "pageURL": "https://www.tokenrouter.com/release-notes/",
+        "initialHTML": "Static page contains title and intro, not release-note entries.",
+        "observedClientChain": ["https://www.tokenrouter.com/assets/index-DZn3WP6D.js", "https://www.tokenrouter.com/assets/PageLayout-D9BsfgpA.js", "https://www.tokenrouter.com/assets/index-1lJNZEbp.js"],
+        "routeEvidence": "PageLayout maps /release-notes to Q8e, which lazy imports index-1lJNZEbp.js.",
+        "requestQuote": "E.get(\"/api/notices\",{params:{unread_only:!1,page:1,page_size:100,type:2}})",
+        "method": "GET",
+        "relativeEndpoint": "/api/notices",
+        "params": {"unread_only": false, "page": 1, "page_size": 100, "type": 2},
+        "absoluteEndpointVerified": false,
+        "clientExpectedResponse": {"success": "boolean true", "data": {"items": [{"id": "number", "title": "string", "version": "string", "content": "Markdown string", "publish_at": "timestamp", "created_at": "timestamp"}]}},
+        "shapeCaveat": "Inferred from public client consumption, not a successfully fetched notices response. Client falls back from data.items to data array.",
+        "bodyField": "content (trimmed as contentMarkdown and rendered as Markdown)",
+        "dateLogic": "Parse year from title /([A-Za-z]+)\\s*,?\\s*(\\d{4})/ and month/day from version's first slash-delimited segment /([A-Za-z]+)\\s+(\\d{1,2})/. Otherwise use publish_at, otherwise created_at. These are note-display/sort dates, not universal model release fields.",
+        "renderedStructure": "section.release-month-section > h2.release-month-title; article.release-entry[data-anchor-id='release-note-{id}']; .release-entry-date-primary; .release-entry-preview contains rendered content Markdown.",
+        "attemptedURL": "https://www.tokenrouter.com/api/notices?unread_only=false&page=1&page_size=100&type=2",
+        "attemptResult": "Returned HTML application shell, not JSON. HTTP status not retained. API client's baseURL was not established; do not use this attempted absolute URL as a verified feed.",
+        "blocker": "Real body field and rendering route located, but API baseURL and anonymous live notices response not verified before stop instruction. No note records extracted."
+      },
+      "generalModelDetailDateCoverage": "Not verified in this pass. Prior pricing evidence reported no launch timestamp fields; historical blog announcement is usable independently."
+    }
+  },
+  "requestLog": [
+    "https://www.orcarouter.ai/blog/union-alpha-leak",
+    "https://docs.b.ai/llmservice/models/",
+    "https://docs.b.ai/llmservice/models/gemini-3-8-flash",
+    "https://docs.b.ai/llmservice/models/glm-5-3-flash",
+    "https://docs.b.ai/llmservice/models/kimi-k3",
+    "https://www.tokenrouter.com/release-notes/",
+    "https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/",
+    "https://www.tokenrouter.com/assets/index-DZn3WP6D.js",
+    "https://www.tokenrouter.com/assets/PageLayout-D9BsfgpA.js",
+    "https://www.tokenrouter.com/assets/index-1lJNZEbp.js",
+    "https://www.tokenrouter.com/api/notices?unread_only=false&page=1&page_size=100&type=2"
+  ]
+}

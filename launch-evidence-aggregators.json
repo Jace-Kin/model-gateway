@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "checkedAt": "2026-09-17T06:37:51.595Z",
+    "windowStart": "2026-09-10T06:37:51.595Z",
+    "windowEnd": "2026-09-17T06:37:51.595Z",
+    "windowHours": 168,
+    "scope": "Official evidence of model availability launches on each aggregator, not upstream releases. records contains accepted in-window announcements only. verified does not imply exhaustive coverage. Day precision represents the platform availability announcement date, not a known first-request timestamp.",
+    "limitations": "Time budget exceeded during research. No browser or business-code modifications. Public responses were additionally cached under the OS temporary directory. Earlier draft interpretation errors were corrected: Orca article publication is not launch time; TokenRouter article has JSON-LD dates; Orca created-unit/count claims were unsupported and removed."
+  },
+  "channels": {
+    "Zenmux": {
+      "sourceURL": "https://zenmux.ai/docs/api/openai/openai-list-models.html",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "status": "unverified",
+      "reason": "Official OpenAI list-models documentation defines created as 'The model creation timestamp (Unix timestamp).' This does NOT explicitly mean first availability on Zenmux. No publish_time definition found on that page. API https://zenmux.ai/api/v1/models returned 189 models; four created/publish_time candidate dates lie in the window, but none is accepted as platform launch evidence. Official https://zenmux.ai/changelog returned HTML; attempted extraction did not obtain the candidate announcements. Its linked JS chunk exposed POST /api/frontend/public/changelog/list; calls returned HTTP 500 with attempted payloads. These failures do not establish that announcements are absent. Official sitemap-blog.xml and sitemap-docs.xml were inspected. No inference from the known 91 created/publish differences was used.",
+      "records": []
+    },
+    "HuggingFace Router": {
+      "sourceURL": "https://huggingface.co/docs/inference-providers/index",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "status": "unverified",
+      "reason": "Official inference-providers index inspected, but no explicit definition linking router created to platform launch found. Official https://huggingface.co/changelog inspected: fetched first page shows general platform updates, not in-window model-on-router launch announcements. The attempted /docs/inference-providers/changelog path returned 404 and was not an established official entry. Router API https://router.huggingface.co/v1/models returned 143 models with no created value within the window, but this cannot prove no models launched on Router. No qualifying official launch evidence obtained in the sources checked.",
+      "records": []
+    },
+    "TokenRouter": {
+      "sourceURL": "https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "status": "unverified",
+      "reason": "Official platform launch announcement FOUND, but outside the 168h window: BlogPosting datePublished=2026-08-28T12:00:00.000Z, dateModified=2026-08-28T15:09:29.735Z; exact model identifier z-ai/glm-5.3. Quote: 'TokenRouter is making a self-hosted endpoint for the model available on day 0' and 'GLM 5.3 is available at no cost on TokenRouter for one week from launch, through September 4.' Publication time is not adopted as an exact launch instant. Official /release-notes/ yielded only heading/intro in fetched HTML; /blog/ was also checked. Pricing endpoint https://tokenrouter-backend-api.tokenrouter.com/backend-api/api/pricing?sort_type=5 returned 141 model records without observed launch timestamp fields. No qualifying in-window announcement obtained; records excludes the historical August announcement.",
+      "records": []
+    },
+    "OrcaRouter": {
+      "sourceURL": "https://www.orcarouter.ai/blog/union-alpha-leak",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "status": "verified",
+      "reason": "Official article BODY explicitly dates OrcaRouter free-tier availability and its own announcement to 17 September 2026. Adopted at day precision only; 05:32 UTC is described as announcement time, not necessarily first service time. JSON-LD datePublished=2026-09-16T15:31:54.319Z and dateModified=2026-09-17T06:24:57.185Z are article metadata, not launch timestamps. Exact model id cross-checked in https://api.orcarouter.ai/api/pricing as stealth/union-alpha-free, display_name Union Alpha (Free). Article also mentions earlier anonymous availability, so this record represents the dated official free-tier availability announcement, not proof of the earliest callable instant. Official /blog and https://docs.orcarouter.ai/llms.txt inspected; GPT-6 Astra explanatory article not accepted as launch evidence. Pricing created fields were not used and their semantics remain unverified.",
+      "records": [
+        {
+          "model": "stealth/union-alpha-free",
+          "launchedAt": "2026-09-17",
+          "datePrecision": "day",
+          "quote": "As of 17 September 2026 the model is served on OrcaRouter's free tier, announced by our own account at 05:32 UTC",
+          "sourceURL": "https://www.orcarouter.ai/blog/union-alpha-leak"
+        }
+      ]
+    },
+    "B.AI": {
+      "sourceURL": "https://docs.b.ai/llmservice/promotions-and-pricing-notices/",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "status": "unverified",
+      "reason": "Official https://docs.b.ai/sitemap.xml inspected (91 URLs); no clearly named model-launch changelog located. Official app-and-service-availability page, promotions-and-pricing-notices page and models/gemini-3-8-flash page fetched. Gemini page says 'released by Google on September 2, 2026': upstream release, explicitly excluded. Promotions page contains September 12/16 dates, but retrieved evidence does not establish model launch on B.AI; pricing promotion dates not adopted. /llms.txt returned 403; this only blocked that index, not the successfully fetched documentation pages, and the cause was not established. No qualifying in-window platform launch announcement or explicit launch-field definition found in checked sources.",
+      "records": []
+    }
+  }
+}

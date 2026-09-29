@@ -1,0 +1,797 @@
+{
+ "fetchedAt": "2026-09-04",
+ "source": "help.aliyun.com/zh/model-studio/billing-for-model-studio",
+ "fx": 7.2,
+ "note": "人民币定价（元/百万Token）。闲时/忙时取闲时。deepseek-v4-flash-0731 闲时 1.5/4.5",
+ "models": {
+  "qwen3.8-max-prime": {
+   "priceIn": 24,
+   "priceOut": 72
+  },
+  "qwen3.8-max": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.8-max-0902": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.7-max": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.7-max-2026-06-08": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.7-max-2026-05-20": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.7-max-preview": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.7-max-2026-05-17": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.6-max-preview": {
+   "priceIn": 9,
+   "priceOut": 54
+  },
+  "qwen3-max": {
+   "priceIn": 2.5,
+   "priceOut": 10
+  },
+  "qwen3-max-2026-01-23": {
+   "priceIn": 2.5,
+   "priceOut": 10
+  },
+  "qwen3-max-2025-09-23": {
+   "priceIn": 6,
+   "priceOut": 24
+  },
+  "qwen3-max-preview": {
+   "priceIn": 6,
+   "priceOut": 24
+  },
+  "qwen-max": {
+   "priceIn": 2.4,
+   "priceOut": 9.6
+  },
+  "qwen3.7-plus-2026-05-26": {
+   "priceIn": 2,
+   "priceOut": 8
+  },
+  "qwen3.6-plus": {
+   "priceIn": 2,
+   "priceOut": 12
+  },
+  "qwen3.6-plus-2026-04-02": {
+   "priceIn": 2,
+   "priceOut": 12
+  },
+  "qwen3.5-plus": {
+   "priceIn": 0.8,
+   "priceOut": 4.8
+  },
+  "qwen3.5-plus-2026-04-20": {
+   "priceIn": 0.8,
+   "priceOut": 4.8
+  },
+  "qwen3.5-plus-2026-02-15": {
+   "priceIn": 0.8,
+   "priceOut": 4.8
+  },
+  "qwen-plus": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-latest": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2025-12-01": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2025-09-11": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2025-07-28": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2025-07-14": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2025-04-28": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2025-01-25": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2025-01-12": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-plus-2024-12-20": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen3.8-flash": {
+   "priceIn": 0.8,
+   "priceOut": 2.7
+  },
+  "qwen3.7-flash": {
+   "priceIn": 0.2,
+   "priceOut": 0.8
+  },
+  "qwen3.7-flash-2026-07-15": {
+   "priceIn": 0.2,
+   "priceOut": 0.8
+  },
+  "qwen3.6-flash": {
+   "priceIn": 1.2,
+   "priceOut": 7.2
+  },
+  "qwen3.6-flash-2026-04-16": {
+   "priceIn": 1.2,
+   "priceOut": 7.2
+  },
+  "qwen3.5-flash": {
+   "priceIn": 0.2,
+   "priceOut": 2
+  },
+  "qwen3.5-flash-2026-02-23": {
+   "priceIn": 0.2,
+   "priceOut": 2
+  },
+  "qwen-flash": {
+   "priceIn": 0.15,
+   "priceOut": 1.5
+  },
+  "qwen-flash-2025-07-28": {
+   "priceIn": 0.15,
+   "priceOut": 1.5
+  },
+  "qwen-turbo": {
+   "priceIn": 0.3,
+   "priceOut": 0.6
+  },
+  "qwen-long": {
+   "priceIn": 0.5,
+   "priceOut": 2
+  },
+  "qwen-long-latest": {
+   "priceIn": 0.5,
+   "priceOut": 2
+  },
+  "qwen-long-2025-01-25": {
+   "priceIn": 0.5,
+   "priceOut": 2
+  },
+  "qwen3.5-omni-plus": {
+   "priceIn": 53,
+   "priceOut": 213
+  },
+  "qwen3.5-omni-plus-2026-03-15": {
+   "priceIn": 53,
+   "priceOut": 213
+  },
+  "qwen3.5-omni-flash": {
+   "priceIn": 18,
+   "priceOut": 72
+  },
+  "qwen3.5-omni-flash-2026-03-15": {
+   "priceIn": 18,
+   "priceOut": 72
+  },
+  "qwen3.5-omni-plus-realtime": {
+   "priceIn": 80,
+   "priceOut": 300
+  },
+  "qwen3.5-omni-plus-realtime-2026-03-15": {
+   "priceIn": 80,
+   "priceOut": 300
+  },
+  "qwen3.5-omni-flash-realtime": {
+   "priceIn": 27,
+   "priceOut": 107
+  },
+  "qwen3.5-omni-flash-realtime-2026-03-15": {
+   "priceIn": 3.3,
+   "priceOut": 27
+  },
+  "qwen3-vl-plus": {
+   "priceIn": 1,
+   "priceOut": 10
+  },
+  "qwen3-vl-plus-2025-12-19": {
+   "priceIn": 1,
+   "priceOut": 10
+  },
+  "qwen3-vl-plus-2025-09-23": {
+   "priceIn": 1,
+   "priceOut": 10
+  },
+  "qwen3-vl-flash": {
+   "priceIn": 0.15,
+   "priceOut": 1.5
+  },
+  "qwen3-vl-flash-2026-01-22": {
+   "priceIn": 0.15,
+   "priceOut": 1.5
+  },
+  "qwen3-vl-flash-2025-10-15": {
+   "priceIn": 0.15,
+   "priceOut": 1.5
+  },
+  "qwen-vl-max": {
+   "priceIn": 1.6,
+   "priceOut": 4
+  },
+  "qwen-vl-plus": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen3.5-ocr": {
+   "priceIn": 0.5,
+   "priceOut": 2
+  },
+  "qwen-vl-ocr": {
+   "priceIn": 0.3,
+   "priceOut": 0.5
+  },
+  "qwen-vl-ocr-latest": {
+   "priceIn": 0.3,
+   "priceOut": 0.5
+  },
+  "qwen-vl-ocr-2025-11-20": {
+   "priceIn": 0.3,
+   "priceOut": 0.5
+  },
+  "qwen-vl-ocr-2025-08-28": {
+   "priceIn": 5,
+   "priceOut": 5
+  },
+  "qwen-vl-ocr-2025-04-13": {
+   "priceIn": 5,
+   "priceOut": 5
+  },
+  "qwen-vl-ocr-2024-10-28": {
+   "priceIn": 5,
+   "priceOut": 5
+  },
+  "qwen-math-plus": {
+   "priceIn": 4,
+   "priceOut": 12
+  },
+  "qwen-math-turbo": {
+   "priceIn": 2,
+   "priceOut": 6
+  },
+  "qwen3-coder-plus": {
+   "priceIn": 4,
+   "priceOut": 16
+  },
+  "qwen3-coder-plus-2025-09-23": {
+   "priceIn": 4,
+   "priceOut": 16
+  },
+  "qwen3-coder-plus-2025-07-22": {
+   "priceIn": 4,
+   "priceOut": 16
+  },
+  "qwen3-coder-flash": {
+   "priceIn": 1,
+   "priceOut": 4
+  },
+  "qwen3-coder-flash-2025-07-28": {
+   "priceIn": 1,
+   "priceOut": 4
+  },
+  "qwen-coder-plus": {
+   "priceIn": 3.5,
+   "priceOut": 7
+  },
+  "qwen-coder-turbo": {
+   "priceIn": 2,
+   "priceOut": 6
+  },
+  "qwen-mt-plus": {
+   "priceIn": 1.8,
+   "priceOut": 5.4
+  },
+  "qwen-mt-flash": {
+   "priceIn": 0.7,
+   "priceOut": 1.95
+  },
+  "qwen-mt-lite": {
+   "priceIn": 0.6,
+   "priceOut": 1.6
+  },
+  "qwen-mt-turbo": {
+   "priceIn": 0.7,
+   "priceOut": 1.95
+  },
+  "qwen-doc-turbo": {
+   "priceIn": 0.6,
+   "priceOut": 1
+  },
+  "qwen-deep-research": {
+   "priceIn": 54,
+   "priceOut": 163
+  },
+  "qwen-deep-research-2025-12-15": {
+   "priceIn": 79,
+   "priceOut": 236
+  },
+  "qwen3.8-2.4t-a95b": {
+   "priceIn": 12,
+   "priceOut": 36
+  },
+  "qwen3.8-27b": {
+   "priceIn": 3,
+   "priceOut": 12
+  },
+  "qwen3.6-35b-a3b": {
+   "priceIn": 1.8,
+   "priceOut": 10.8
+  },
+  "qwen3.6-27b": {
+   "priceIn": 3,
+   "priceOut": 18
+  },
+  "qwen3.5-397b-a17b": {
+   "priceIn": 1.2,
+   "priceOut": 7.2
+  },
+  "qwen3.5-122b-a10b": {
+   "priceIn": 0.8,
+   "priceOut": 6.4
+  },
+  "qwen3.5-27b": {
+   "priceIn": 0.6,
+   "priceOut": 4.8
+  },
+  "qwen3.5-35b-a3b": {
+   "priceIn": 0.4,
+   "priceOut": 3.2
+  },
+  "qwen3-next-80b-a3b-thinking": {
+   "priceIn": 1,
+   "priceOut": 10
+  },
+  "qwen3-next-80b-a3b-instruct": {
+   "priceIn": 1,
+   "priceOut": 4
+  },
+  "qwen3-235b-a22b-thinking-2507": {
+   "priceIn": 2,
+   "priceOut": 20
+  },
+  "qwen3-235b-a22b-instruct-2507": {
+   "priceIn": 2,
+   "priceOut": 8
+  },
+  "qwen3-30b-a3b-thinking-2507": {
+   "priceIn": 0.75,
+   "priceOut": 7.5
+  },
+  "qwen3-30b-a3b-instruct-2507": {
+   "priceIn": 0.75,
+   "priceOut": 3
+  },
+  "qwen3-235b-a22b": {
+   "priceIn": 2,
+   "priceOut": 8
+  },
+  "qwen3-32b": {
+   "priceIn": 2,
+   "priceOut": 8
+  },
+  "qwen3-30b-a3b": {
+   "priceIn": 0.75,
+   "priceOut": 3
+  },
+  "qwen3-14b": {
+   "priceIn": 1,
+   "priceOut": 4
+  },
+  "qwen3-8b": {
+   "priceIn": 0.5,
+   "priceOut": 2
+  },
+  "qwen2.5-omni-7b": {
+   "priceIn": 0.6,
+   "priceOut": 38
+  },
+  "qwen3-omni-30b-a3b-captioner": {
+   "priceIn": 15.8,
+   "priceOut": 12.7
+  },
+  "qwen3-vl-235b-a22b-thinking": {
+   "priceIn": 2,
+   "priceOut": 20
+  },
+  "qwen3-vl-235b-a22b-instruct": {
+   "priceIn": 2,
+   "priceOut": 8
+  },
+  "qwen3-vl-32b-thinking": {
+   "priceIn": 2,
+   "priceOut": 20
+  },
+  "qwen3-vl-32b-instruct": {
+   "priceIn": 2,
+   "priceOut": 8
+  },
+  "qwen3-vl-30b-a3b-thinking": {
+   "priceIn": 0.75,
+   "priceOut": 7.5
+  },
+  "qwen3-vl-30b-a3b-instruct": {
+   "priceIn": 0.75,
+   "priceOut": 3
+  },
+  "qwen3-vl-8b-thinking": {
+   "priceIn": 0.5,
+   "priceOut": 5
+  },
+  "qwen3-vl-8b-instruct": {
+   "priceIn": 0.5,
+   "priceOut": 2
+  },
+  "qwen3-coder-next": {
+   "priceIn": 1,
+   "priceOut": 4
+  },
+  "qwen3-coder-480b-a35b-instruct": {
+   "priceIn": 6,
+   "priceOut": 24
+  },
+  "qwen3-coder-30b-a3b-instruct": {
+   "priceIn": 1.5,
+   "priceOut": 6
+  },
+  "deepseek-v4-pro": {
+   "priceIn": 12,
+   "priceOut": 24
+  },
+  "deepseek-v4-pro-0813": {
+   "priceIn": 4.5,
+   "priceOut": 13.5
+  },
+  "deepseek-v4-flash-0731": {
+   "priceIn": 1.5,
+   "priceOut": 4.5
+  },
+  "deepseek-v4-flash": {
+   "priceIn": 1,
+   "priceOut": 2
+  },
+  "deepseek-v3.2": {
+   "priceIn": 2,
+   "priceOut": 3
+  },
+  "deepseek-v3.2-exp": {
+   "priceIn": 2,
+   "priceOut": 3
+  },
+  "deepseek-v3.1": {
+   "priceIn": 4,
+   "priceOut": 12
+  },
+  "deepseek-r1": {
+   "priceIn": 4,
+   "priceOut": 16
+  },
+  "deepseek-r1-0528": {
+   "priceIn": 4,
+   "priceOut": 16
+  },
+  "deepseek-v3": {
+   "priceIn": 2,
+   "priceOut": 8
+  },
+  "deepseek-r1-distill-qwen-7b": {
+   "priceIn": 0.5,
+   "priceOut": 1
+  },
+  "deepseek-r1-distill-qwen-14b": {
+   "priceIn": 1,
+   "priceOut": 3
+  },
+  "deepseek-r1-distill-qwen-32b": {
+   "priceIn": 2,
+   "priceOut": 6
+  },
+  "deepseek-r1-distill-llama-70b": {
+   "priceIn": 2,
+   "priceOut": 3
+  },
+  "kimi-k3": {
+   "priceIn": 20,
+   "priceOut": 100
+  },
+  "kimi-k2.7-code": {
+   "priceIn": 6.5,
+   "priceOut": 27
+  },
+  "kimi-k2.6": {
+   "priceIn": 6.5,
+   "priceOut": 27
+  },
+  "kimi-k2.5": {
+   "priceIn": 4,
+   "priceOut": 21
+  },
+  "kimi-k2-thinking": {
+   "priceIn": 4,
+   "priceOut": 16
+  },
+  "Moonshot-Kimi-K2-Instruct": {
+   "priceIn": 4,
+   "priceOut": 16
+  },
+  "glm-5.2": {
+   "priceIn": 8,
+   "priceOut": 28
+  },
+  "glm-5.2-fast-preview": {
+   "priceIn": 16,
+   "priceOut": 56
+  },
+  "glm-5.1": {
+   "priceIn": 6,
+   "priceOut": 24
+  },
+  "glm-5": {
+   "priceIn": 4,
+   "priceOut": 18
+  },
+  "glm-4.7": {
+   "priceIn": 3,
+   "priceOut": 14
+  },
+  "glm-4.6": {
+   "priceIn": 3,
+   "priceOut": 14
+  },
+  "glm-4.5": {
+   "priceIn": 3,
+   "priceOut": 14
+  },
+  "glm-4.5-air": {
+   "priceIn": 0.8,
+   "priceOut": 6
+  },
+  "MiniMax-M2.5": {
+   "priceIn": 2.1,
+   "priceOut": 8.4
+  },
+  "MiniMax-M2.1": {
+   "priceIn": 4.2,
+   "priceOut": 16.8
+  },
+  "qwen-voice-design": {
+   "priceIn": 0.2,
+   "priceOut": 1.5
+  },
+  "MiniMax": {
+   "priceIn": 0,
+   "priceOut": 3.5
+  },
+  "qwen3.5-livetranslate-flash-realtime": {
+   "priceIn": 3.3,
+   "priceOut": 160
+  },
+  "qwen3.5-livetranslate-flash-realtime-2026-05-19": {
+   "priceIn": 3.3,
+   "priceOut": 160
+  },
+  "qwen3-livetranslate-flash-realtime": {
+   "priceIn": 8,
+   "priceOut": 240
+  },
+  "qwen3-livetranslate-flash-realtime-2025-09-22": {
+   "priceIn": 8,
+   "priceOut": 240
+  },
+  "qwen3-livetranslate-flash": {
+   "priceIn": 4,
+   "priceOut": 40
+  },
+  "qwen3-livetranslate-flash-2025-12-01": {
+   "priceIn": 4,
+   "priceOut": 40
+  },
+  "qwen-audio-3.0-realtime-plus": {
+   "priceIn": 40,
+   "priceOut": 150
+  },
+  "qwen-audio-3.0-realtime-flash": {
+   "priceIn": 30,
+   "priceOut": 100
+  },
+  "qwen3.7-text-embedding-flash": {
+   "priceIn": 0.125,
+   "priceOut": 0.5
+  },
+  "qwen3-vl-embedding": {
+   "priceIn": 0.7,
+   "priceOut": 1.8
+  },
+  "qwen2.5-vl-embedding": {
+   "priceIn": 0.5,
+   "priceOut": 0.5
+  },
+  "qwen3-rerank": {
+   "priceIn": 0,
+   "priceOut": 20
+  },
+  "qwen-plus-character": {
+   "priceIn": 0.8,
+   "priceOut": 2
+  },
+  "qwen-flash-character": {
+   "priceIn": 0.25,
+   "priceOut": 1.5
+  },
+  "qwen-flash-character-2026-02-26": {
+   "priceIn": 1.5,
+   "priceOut": 4.5
+  },
+  "QwenPaw": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen-audio-turbo": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen-audio-turbo-latest": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen3.8": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen3.6": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen3.5": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen3": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen-Omni": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen3-Omni-Captioner": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen-VL": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen-Audio": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen2-audio-instruct": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen-Coder": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "DeepSeek": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "deepseek-r1-distill-qwen-1.5b": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Kimi": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "GLM": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen-image-3.0": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen-image": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen-image-edit": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen-mt-image": {
+   "priceIn": 0.002,
+   "priceOut": 0
+  },
+  "Qwen-Audio-TTS": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen-audio-3.0-tts-plus": {
+   "priceIn": 1.4,
+   "priceOut": 0
+  },
+  "qwen-audio-3.0-tts-flash": {
+   "priceIn": 1,
+   "priceOut": 0
+  },
+  "Qwen-TTS": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen3-tts-instruct-flash": {
+   "priceIn": 0.8,
+   "priceOut": 0
+  },
+  "qwen3-tts-instruct-flash-2026-01-26": {
+   "priceIn": 0.8,
+   "priceOut": 0
+  },
+  "Qwen-TTS-Realtime": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen3-tts-instruct-flash-realtime": {
+   "priceIn": 1,
+   "priceOut": 0
+  },
+  "qwen3-tts-instruct-flash-realtime-2026-01-22": {
+   "priceIn": 1,
+   "priceOut": 0
+  },
+  "qwen-voice-enrollment": {
+   "priceIn": 0.01,
+   "priceOut": 0
+  },
+  "Qwen-Audio-3.0-ASR-Flash-Streaming": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen-Audio-3.0-ASR-Flash-Filetrans": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "Qwen-Audio-3.0-ASR-Flash": {
+   "priceIn": 0,
+   "priceOut": 0
+  },
+  "qwen3.7-text-embedding": {
+   "priceIn": 0.5,
+   "priceOut": 0
+  },
+  "Qwen3-TTS-Flash": {
+   "priceIn": 0,
+   "priceOut": 0
+  }
+ },
+ "count": 197
+}

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "groups": {
+    "unit": {
+      "description": "纯函数、持久化、配置、路由及供应商适配器的离线单元测试",
+      "files": [
+        "test-admin-projections.js",
+        "test-admin-session.js",
+        "test-anthropic-tools.js",
+        "test-atomic-file.js",
+        "test-breaker.js",
+        "test-concurrency.js",
+        "test-config-schema.js",
+        "test-core.js",
+        "test-core-logic.js",
+        "test-crypto-archive.js",
+        "test-logger.js",
+        "test-metrics-timezone.js",
+        "test-net-guard.js",
+        "test-model-sync.js",
+        "test-model-sync-safety.js",
+        "test-oauth-singleflight.js",
+        "test-pricesync-sources.js",
+        "test-provider-rotation-report.js",
+        "test-runtime-tracker.js",
+        "test-server-modules.js",
+        "test-sync-health.js",
+        "test-users.js",
+        "test-validation.js",
+        "test-windows-acl.js"
+      ]
+    },
+    "ui": {
+      "description": "管理台页面、静态资源、主题和前端纯核心契约测试",
+      "files": [
+        "test-admin-assets.js",
+        "test-admin-ui.js",
+        "test-login-page.js",
+        "test-recent-filter.js",
+        "test-theme-ui.js",
+        "test-verified-launch-ui.js"
+      ]
+    },
+    "integration": {
+      "description": "仅使用回环地址和临时数据的服务集成测试",
+      "files": [
+        "test-server-integration.js",
+        "test-stream-lifecycle.js"
+      ]
+    },
+    "governance": {
+      "description": "工程门禁、测试分组和发布日期/证据治理测试",
+      "files": [
+        "test-agnes-launches.js",
+        "test-bai-launch-dates.js",
+        "test-catalog-launch-dates.js",
+        "test-disabled-launch-feed.js",
+        "test-engineering-gates.js",
+        "test-launch-coverage.js",
+        "test-launch-evidence-acceptance.js",
+        "test-model-launches.js",
+        "test-orca-launches.js",
+        "test-release-date-governance.js",
+        "test-siliconflow-launches.js",
+        "test-supplier-release-dates.js",
+        "test-test-groups.js"
+      ]
+    },
+    "offline": {
+      "description": "全部可由 npm 执行的离线测试",
+      "include": [
+        "unit",
+        "ui",
+        "integration",
+        "governance"
+      ]
+    },
+    "browser": {
+      "description": "IAB 浏览器人工检查；IAB 不是 npm 依赖，因此只输出检查清单",
+      "files": [],
+      "checklist": [
+        "使用临时配置启动 127.0.0.1 网关，确认未启用外部访问",
+        "打开 /admin/login，验证登录跳转、失败提示和退出登录",
+        "验证管理台所有静态资源均从 /admin/assets 同源加载，控制台无脚本错误",
+        "检查供应商、令牌、路由、目录、设置和运行状态页面的核心交互",
+        "在窄屏视口检查侧栏、表格、弹窗、焦点样式和横向溢出",
+        "确认浏览器流程只写临时配置/状态，不修改仓库生产 config.json 或 state.json"
+      ]
+    }
+  }
+}

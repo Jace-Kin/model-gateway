@@ -1,0 +1,26 @@
+{
+  "fetchedAt": "2026-09-04",
+  "source": "open.bigmodel.cn/pricing",
+  "fx": 7.2,
+  "note": "人民币定价（元/百万 tokens）。限时免费=当期促销 0 价；分段模型取首段（输入长度[0,32)）",
+  "models": {
+    "GLM-5.3":     { "priceIn": 8,  "priceOut": 28 },
+    "GLM-5.3-Flash": { "priceIn": 0.4, "priceOut": 1.4 },
+    "GLM-5.2":     { "priceIn": 8,  "priceOut": 28 },
+    "GLM-5.1":     { "priceIn": 6,  "priceOut": 24 },
+    "GLM-5V-Turbo": { "priceIn": 5,  "priceOut": 22 },
+    "GLM-5-Turbo": { "priceIn": 5,  "priceOut": 22 },
+    "GLM-5":       { "priceIn": 4,  "priceOut": 18 },
+    "GLM-4.7":     { "priceIn": 2,  "priceOut": 8 },
+    "GLM-4.6V":    { "priceIn": 1,  "priceOut": 3 },
+    "GLM-4.5-Air": { "priceIn": 0.8, "priceOut": 2 },
+    "GLM-4.7-FlashX": { "priceIn": 0.5, "priceOut": 3 },
+    "GLM-4.7-Flash": { "priceIn": 0, "priceOut": 0, "free": true },
+    "GLM-4.6V-FlashX": { "priceIn": 0.15, "priceOut": 1.5 },
+    "GLM-4.6V-Flash": { "priceIn": 0, "priceOut": 0, "free": true },
+    "GLM-4.5V":    { "priceIn": 2,  "priceOut": 6 },
+    "GLM-4-Plus":  { "priceIn": 5,  "priceOut": 2.5 },
+    "GLM-4-Air-250414": { "priceIn": 0.5, "priceOut": 0.25 },
+    "GLM-4-Long":  { "priceIn": 1,  "priceOut": 0.5 }
+  }
+}

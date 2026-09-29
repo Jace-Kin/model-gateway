@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0d10">
+<title>model-gateway · 控制台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0d10'/%3E%3Cpath d='M6 6h20v4H10v5h13v4H10v7H6z' fill='%232ee6a8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/assets/admin.css">
+<script src="/admin/assets/admin-core.js"></script>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ 侧栏 ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-mark">MG</div>
+        <div class="brand-name">MODEL&nbsp;GATEWAY<small>LLM OPS CONSOLE</small></div>
+      </div>
+      <div class="ver">SYS <b id="ver">v—</b> · LOCAL NODE</div>
+    </div>
+    <nav class="menu" aria-label="控制台主导航">
+      <div class="menu-label">// CONTROL</div>
+      <button type="button" class="tab active" data-action="switch-page" data-page="dashboard" aria-current="page">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        看板<span class="cn">Dashboard</span>
+      </button>
+      <button type="button" class="tab" data-action="switch-page" data-page="runtime">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13h3l2-7 4 14 2-7h5"/><path d="M3 4h18v16H3z"/></svg>
+        运行状态<span class="cn">Runtime</span>
+      </button>
+      <button type="button" class="tab" data-action="switch-page" data-page="providers">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3v6a4 4 0 0 0 4 4h0a4 4 0 0 0 4-4V3"/><path d="M9 3v0"/><path d="M6 3h6M6 6h6"/><path d="M9 13v8"/><circle cx="9" cy="21" r="0"/></svg>
+        渠道<span class="cn">Channels</span>
+      </button>
+      <button type="button" class="tab" data-action="switch-page" data-page="models">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="1"/><rect x="3" y="14" width="12" height="5" rx="1"/><circle cx="19" cy="16.5" r="2"/></svg>
+        模型库<span class="cn">Models</span>
+      </button>
+      <button type="button" class="tab" data-action="switch-page" data-page="tokens">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12 21 2M16 7l3 3M13 10l2 2"/></svg>
+        令牌<span class="cn">Tokens</span>
+      </button>
+      <div class="menu-label">// TELEMETRY</div>
+      <button type="button" class="tab" data-action="switch-page" data-page="logs">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M4 13h10M4 17h13"/></svg>
+        日志<span class="cn">Request Log</span>
+      </button>
+      <button type="button" class="tab" data-action="switch-page" data-page="playground">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg>
+        演练场<span class="cn">Playground</span>
+      </button>
+      <div class="menu-label">// ROUTING</div>
+      <button type="button" class="tab" data-action="switch-page" data-page="chains">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.5 6h9"/></svg>
+        链路<span class="cn">Routing</span>
+      </button>
+      <button type="button" class="tab" data-action="switch-page" data-page="settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h13M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18.5" cy="17" r="2"/></svg>
+        设置<span class="cn">Settings</span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <div class="live-row"><span class="led" id="live_led"></span>GATEWAY&nbsp;ONLINE</div>
+      <div id="identity_badge" class="identity-badge ok">—</div>
+      <div class="uptime">UPTIME <span id="side_uptime">—</span></div>
+      <div class="clock" id="clock">—</div>
+    </div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="page_title">Console</h1>
+        <div class="crumb" id="page_crumb">运行总览 · 多供应商统一网关</div>
+      </div>
+      <span class="spacer"></span>
+      <span class="pill">API <b id="tb_ep">—</b></span>
+      <span class="pill"><span class="k">KEY</span> <b id="tb_key">—</b></span>
+      <button type="button" class="ghost theme-toggle" id="theme_toggle" aria-label="切换到浅色模式" title="切换到浅色模式">
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg>
+        <span>主题</span>
+      </button>
+    </header>
+
+    <div class="content">
+
+    <!-- ================= 看板 ================= -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); margin-bottom:18px;">
+        <div class="stat hot"><div class="num" id="st_calls">—</div><div class="lbl">今日请求 / Calls</div></div>
+        <div class="stat"><div class="num" id="st_rate">—</div><div class="lbl">成功率 / Success</div></div>
+        <div class="stat"><div class="num" id="st_tokens" style="font-size:21px">—</div><div class="lbl">Tokens 入 / 出</div></div>
+        <div class="stat"><div class="num" id="st_latency">—</div><div class="lbl">平均延迟 / Latency</div></div>
+        <div class="stat"><div class="num" id="st_uptime">—</div><div class="lbl">运行时长 / Uptime</div></div>
+        <div class="stat"><div class="num" id="st_models">—</div><div class="lbl">在线模型 / Models</div></div>
+      </div>
+      <div class="card" id="newmodels_card" style="display:none; margin-bottom:18px; border:1px solid var(--mint);">
+        <div class="card-title">最近上架<span class="note">全部供应商 · 近 7 天记录 · 区分已核实上架与官方目录日期</span><span class="tail"><button type="button" class="ghost sm" data-action="open-recent-models">查看模型库 →</button></span></div>
+        <div id="st_newmodels" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+      <div class="row">
+        <div class="dashboard-main">
+          <div class="card">
+            <div class="card-title">模型健康度<span class="note">滑动窗口 30 分钟 · 健康分驱动链路自动调序（≥80 前置 / ≤30 后置）</span></div>
+            <div class="tb-wrap"><table id="st_health"><thead><tr><th scope="col">模型</th><th scope="col" style="width:26%">健康分</th><th scope="col">成功率</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">样本</th><th scope="col">趋势（近 48h）</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-title">供应商今日用量<span class="note">Provider usage · today</span></div>
+            <div class="tb-wrap"><table id="st_providers"><thead><tr><th scope="col">供应商</th><th scope="col">调用</th><th scope="col">错误</th><th scope="col">成功率</th><th scope="col">tokens 入/出</th><th scope="col">今日花费</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-title">成本报表（近 30 天）<span class="note">按渠道官方价折算 USD · 免费渠道计 $0</span></div>
+            <div class="tb-wrap"><table id="st_costs"><thead><tr><th scope="col">渠道</th><th scope="col">调用</th><th scope="col">tokens 入/出</th><th scope="col">等值花费</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-title">模型热度<span class="note">最近 500 条请求</span></div>
+            <div class="tb-wrap"><table id="st_models_t"><thead><tr><th scope="col">模型</th><th scope="col" style="width:34%">热度</th><th scope="col">调用</th><th scope="col">平均耗时</th><th scope="col">tokens 入/出</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+        <div class="dashboard-side">
+          <div class="card">
+            <div class="card-title">任务类型分布<span class="note">智能路由识别</span></div>
+            <div class="tb-wrap"><table id="st_tasks"><thead><tr><th scope="col">任务类型</th><th scope="col" style="width:46%">占比</th><th scope="col">次数</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-title">接入信息<span class="note">Quick start</span></div>
+            <label>OpenAI 兼容入口</label><div class="mono" id="ep" style="color:var(--mint)">—</div>
+            <label>网关主密钥（脱敏）</label>
+            <div class="flex"><div class="mono" id="key">—</div><button type="button" class="ghost sm" data-action="copy-key-help">复制说明</button></div>
+            <label>curl 测试（自动路由）</label>
+            <pre id="curl">—</pre>
+            <div style="margin-top:14px"><button type="button" class="danger sm" data-action="clear-stats">清空统计数据</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 运行状态 ================= -->
+    <div class="page" id="page-runtime">
+      <div class="card runtime-toolbar">
+        <div class="card-title">运行状态<span class="note">进程、请求、缓存、回放、容量、同步、OAuth 与持久化</span>
+          <span class="tail">
+            <span class="mono faint" id="runtime_updated" aria-live="polite">尚未刷新</span>
+            <button type="button" class="ghost" data-action="refresh-runtime">立即刷新</button>
+          </span>
+        </div>
+        <p class="muted runtime-intro">运行快照与告警由服务端独立采集。页面进入时读取 <code>/admin/api/runtime</code> 和 <code>/admin/api/alerts</code>，随后每 15 秒静默更新；切到后台时暂停轮询。</p>
+        <div class="runtime-overview" aria-label="运行状态摘要">
+          <div class="runtime-health"><span class="runtime-health-dot" id="runtime_health_dot" aria-hidden="true"></span><strong id="runtime_health">正在连接</strong><span class="muted" id="runtime_health_note">等待运行快照</span></div>
+          <div class="runtime-counts">
+            <span>活动请求 <b class="mono" id="runtime_active">—</b></span>
+            <span>告警 <b class="mono" id="runtime_alert_count">—</b></span>
+            <span>运行时长 <b class="mono" id="runtime_uptime">—</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="runtime-grid" aria-label="运行指标">
+        <section class="runtime-panel" aria-labelledby="runtime_process_title"><div class="runtime-panel-title" id="runtime_process_title"><span>01</span>进程</div><dl class="runtime-kv" id="runtime_process"><div><dt>版本</dt><dd>—</dd></div><div><dt>PID</dt><dd>—</dd></div><div><dt>Node</dt><dd>—</dd></div><div><dt>内存</dt><dd>—</dd></div><div><dt>配置代次</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_active_title"><div class="runtime-panel-title" id="runtime_active_title"><span>02</span>活动请求</div><dl class="runtime-kv" id="runtime_request"><div><dt>进行中</dt><dd>—</dd></div><div><dt>已启动</dt><dd>—</dd></div><div><dt>已完成</dt><dd>—</dd></div><div><dt>成功 / 失败</dt><dd>—</dd></div><div><dt>最老请求</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_cache_title"><div class="runtime-panel-title" id="runtime_cache_title"><span>03</span>缓存</div><dl class="runtime-kv" id="runtime_cache"><div><dt>状态</dt><dd>—</dd></div><div><dt>容量</dt><dd>—</dd></div><div><dt>命中 / 未命中</dt><dd>—</dd></div><div><dt>命中率</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_replay_title"><div class="runtime-panel-title" id="runtime_replay_title"><span>04</span>请求回放</div><dl class="runtime-kv" id="runtime_replay"><div><dt>状态</dt><dd>—</dd></div><div><dt>容量</dt><dd>—</dd></div><div><dt>记录数</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_capacity_title"><div class="runtime-panel-title" id="runtime_capacity_title"><span>05</span>容量</div><dl class="runtime-kv" id="runtime_capacity"><div><dt>活动 / 上限</dt><dd>—</dd></div><div><dt>排队</dt><dd>—</dd></div><div><dt>已拒绝</dt><dd>—</dd></div><div><dt>使用率</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_sync_title"><div class="runtime-panel-title" id="runtime_sync_title"><span>06</span>模型同步</div><dl class="runtime-kv" id="runtime_sync"><div><dt>渠道</dt><dd>—</dd></div><div><dt>正常</dt><dd>—</dd></div><div><dt>异常</dt><dd>—</dd></div><div><dt>最近尝试</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_oauth_title"><div class="runtime-panel-title" id="runtime_oauth_title"><span>07</span>OAuth</div><dl class="runtime-kv" id="runtime_oauth"><div><dt>凭据</dt><dd>—</dd></div><div><dt>正常</dt><dd>—</dd></div><div><dt>异常 / 过期</dt><dd>—</dd></div><div><dt>最近到期</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_persistence_title"><div class="runtime-panel-title" id="runtime_persistence_title"><span>08</span>持久化</div><dl class="runtime-kv" id="runtime_persistence"><div><dt>状态</dt><dd>—</dd></div><div><dt>最近成功</dt><dd>—</dd></div><div><dt>写入延迟</dt><dd>—</dd></div><div><dt>连续失败</dt><dd>—</dd></div></dl></section>
+        <section class="runtime-panel" aria-labelledby="runtime_metering_title"><div class="runtime-panel-title" id="runtime_metering_title"><span>09</span>计量保真</div><dl class="runtime-kv" id="runtime_metering"><div><dt>估算占比</dt><dd>—</dd></div><div><dt>缓存命中率</dt><dd>—</dd></div><div><dt>首字节 P50 / P95</dt><dd>—</dd></div><div><dt>流式截断</dt><dd>—</dd></div><div><dt>重试 / 遵守 Retry-After</dt><dd>—</dd></div><div><dt>模型漂移</dt><dd>—</dd></div></dl></section>
+      </div>
+
+      <section class="card runtime-alerts-card" aria-labelledby="runtime_alerts_title">
+        <div class="card-title" id="runtime_alerts_title">活动告警<span class="note">服务端按容量、同步、OAuth、缓存、回放、供应商和卡住请求统一评估</span><span class="tail"><span class="mono faint" id="runtime_alerts_generated">—</span></span></div>
+        <div id="runtime_alerts" role="status" aria-live="polite" aria-atomic="false" class="runtime-alerts"><p class="muted">正在加载告警…</p></div>
+      </section>
+    </div>
+
+    <!-- ================= 渠道 ================= -->
+    <div class="page" id="page-providers">
+      <div class="card">
+        <div class="card-title">供应商渠道<span class="note">点击 / 失败自动冷却与禁用 · 💰 官方额度探测</span>
+          <span class="tail">
+            <button type="button" data-action="open-provider">＋ 新增渠道</button>
+            <button type="button" class="ghost" data-action="sync-models">同步上游模型</button>
+            <button type="button" class="ghost" data-action="test-all">测试全部</button>
+            <button type="button" class="ghost" data-action="refresh-state">刷新</button>
+          </span>
+        </div>
+        <div class="muted" style="font-size:12px; margin:-4px 0 14px;">同步从各上游拉取真实模型列表并新增缺失模型；默认不自动删除，缺失模型需连续确认并通过人工 prune 才会移除。OpenRouter 仅在渠道配置 freeOnly 时同步 :free 模型。</div>
+        <div id="providers"></div>
+      </div>
+    </div>
+
+    <!-- ================= 模型库 ================= -->
+    <div class="page" id="page-models">
+      <div class="card">
+        <div class="card-title">模型库<span class="note">全部供应商模型 · 供 ZCode 等客户端手动配置</span>
+          <span class="tail"><span class="mono faint" id="cat_count"></span><button type="button" class="ghost sm" data-action="sync-all-models" title="刷新全部供应商模型清单 + 补足价格/上下文/发布日期/能力分">同步模型</button></span>
+        </div>
+        <div class="muted" style="font-size:12px; margin:-4px 0 12px;">
+          模型名经网关<strong>原样透传，不会变化</strong>：请求 <code>model</code> 填下表任意 ID，上游收到同名模型，响应 <code>model</code> 字段返回同一 ID（auto 路由时返回实际命中的模型 ID，响应头 <code>X-Gateway-Model</code> 同步标注）。
+          裸 ID 与 <code>供应商/ID</code> 两种写法均可；同名模型会归属第一个启用它的供应商，此类行在「模型 ID」列标 ⚠，建议改用限定写法消歧。
+          「🔄 同步模型」一键全量刷新：① 从所有已添加供应商的上游拉取真实模型清单（新模型自动入列，默认不自动删除）；② 按渠道自有官方数据源补价格，已确认的供应商日期源补发布日期，arena.ai 能力排名用于智能路由分档。LiteLLM 仅补充上下文/输出元数据，不写正式价格；每日自动同步，手动定价的模型不会被覆盖。
+          配置了 <code>docs</code> 数据源的供应商会额外抓官方数据（b.ai 文档站 / one-api 系 /api/pricing / z.ai Markdown 价格表）：限时免费（⚡ FREE，价格清 0）、限时折扣（-N%，按折扣价写入）与模型发布日期，折扣/免费结束后自动恢复标准价；模型库按已核实发布日期全局从近到远排序，未核实日期不参与准确排序。
+        </div>
+        <div class="flex" style="gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center">
+          <input id="cat_q" data-catalog-filter placeholder="搜索模型 ID / 供应商…" aria-label="搜索模型" style="max-width:240px">
+          <select id="cat_prov" data-catalog-filter aria-label="按供应商筛选"></select>
+          <select id="cat_type" data-catalog-filter aria-label="按模型类型筛选">
+            <option value="">全部类型</option>
+            <option value="chat">chat</option>
+            <option value="embedding">embedding</option>
+          </select>
+          <label style="font-size:12px; display:flex; align-items:center; gap:4px"><input type="checkbox" id="cat_free" data-catalog-filter style="width:auto"> 仅免费</label>
+          <label style="font-size:12px; display:flex; align-items:center; gap:4px"><input type="checkbox" id="cat_vision" data-catalog-filter style="width:auto"> 仅视觉</label>
+          <label style="font-size:12px; display:flex; align-items:center; gap:4px"><input type="checkbox" id="cat_recent" data-catalog-filter style="width:auto"> 最近上架（近 7 天）<span class="mono faint" id="cat_recent_count" style="margin-left:2px"></span></label>
+        </div>
+        <div class="tb-wrap" style="max-height:560px; overflow:auto"><div id="cat_pager"></div>
+<table id="catalog"><thead>
+          <tr><th scope="col">模型 ID</th><th scope="col">限定写法</th><th scope="col">供应商</th><th scope="col">发布日期</th><th scope="col">日期来源 / 可信度</th><th scope="col">类型</th><th scope="col">免费</th><th scope="col">视觉</th><th scope="col">上下文</th><th scope="col">最大输出</th><th scope="col">价格 $/M</th><th scope="col">标签</th></tr>
+        </thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ================= 令牌 ================= -->
+    <div class="page" id="page-tokens">
+      <div class="card">
+        <div class="card-title">API 令牌（子密钥）<span class="note">发放给不同应用，主密钥不受限</span>
+          <span class="tail"><button type="button" data-action="open-token">＋ 新增令牌</button></span>
+        </div>
+        <div class="tb-wrap"><table id="tokens"><thead>
+          <tr><th scope="col">名称</th><th scope="col">Key</th><th scope="col">状态</th><th scope="col">额度</th><th scope="col">已用 入/出</th><th scope="col">花费</th><th scope="col">模型范围</th><th scope="col">RPM</th><th scope="col">过期</th><th scope="col">操作</th></tr>
+        </thead><tbody></tbody></table></div>
+        <div class="muted" style="margin-top:10px; font-size:12px;">额度类型「次」按请求数计，「tokens」按输入+输出 token 总量计，「USD」按模型配置的价格（priceIn/priceOut，USD/百万 tokens）累计花费；模型范围支持 <code>provider/*</code> 通配与裸模型 ID；留空=不限。</div>
+      </div>
+    </div>
+
+    <!-- ================= 日志 ================= -->
+    <div class="page" id="page-logs">
+      <div class="card">
+        <div class="card-title">请求日志<span class="note">最近 500 条 · 含 token 统计与降级过程</span>
+          <span class="tail">
+            <select id="logFilter" data-action="filter-logs" aria-label="按结果筛选日志" style="width:130px">
+              <option value="">全部</option>
+              <option value="ok">仅成功</option>
+              <option value="fail">仅失败</option>
+            </select>
+            <button type="button" class="ghost" data-action="load-logs">刷新日志</button>
+          </span>
+        </div>
+        <div class="tb-wrap"><table id="logs"><thead>
+          <tr><th scope="col">时间</th><th scope="col">类型</th><th scope="col">令牌</th><th scope="col">来源</th><th scope="col">使用模型</th><th scope="col">结果</th><th scope="col">耗时</th><th scope="col">tokens 入/出</th><th scope="col">方式</th><th scope="col">尝试链路</th><th scope="col">回放</th></tr>
+        </thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ================= 演练场 ================= -->
+    <div class="page" id="page-playground">
+      <div class="row">
+        <div class="playground-pane">
+          <div class="card">
+            <div class="card-title">演练场<span class="note">走真实链路 · 计入用量统计</span></div>
+            <label for="pg_model">模型</label><select id="pg_model"><option value="auto">auto — 智能路由</option></select>
+            <label for="pg_system">System（可选）</label><input id="pg_system" placeholder="如：你是一个简洁的助手">
+            <label for="pg_prompt">用户消息</label><textarea id="pg_prompt" rows="7" placeholder="输入测试内容…" spellcheck="false"></textarea>
+            <div class="flex" style="margin-top:12px">
+              <div style="flex:1"><label for="pg_maxtok" style="margin-top:0">max_tokens</label><input id="pg_maxtok" type="number" value="512" min="16"></div>
+              <div style="flex:1"><label for="pg_temp" style="margin-top:0">temperature</label><input id="pg_temp" type="number" step="0.1" min="0" max="2" placeholder="模型默认"></div>
+            </div>
+            <div style="margin-top:14px"><button type="button" data-action="run-playground">发送请求</button> <label class="mono" style="font-size:12px; margin-left:10px"><input type="checkbox" id="pg_stream"> 流式输出</label></div>
+          </div>
+        </div>
+        <div class="playground-result">
+          <div class="card">
+            <div class="card-title">响应<span class="note" id="pg_meta">等待请求</span></div>
+            <pre id="pg_out" aria-live="polite" aria-atomic="false" style="max-height:460px; white-space:pre-wrap">发送请求后在这里查看模型返回与路由详情。</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 链路 ================= -->
+    <div class="page" id="page-chains">
+      <!-- 自定义路由组 -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">自定义路由组<span class="note">圈定调用范围 · 请求 model 填 <code>group:组ID</code> · 组内模型照常走供应商 Key 池轮询</span>
+          <span class="tail"><button type="button" class="ghost sm" data-action="open-route-group">＋ 新建路由组</button></span></div>
+        <div id="rg_status" style="padding:8px 10px; margin-bottom:10px; border:1px solid var(--line); border-radius:6px; font-size:13px">加载中…</div>
+        <div id="rg_list" class="muted" style="font-size:13px">加载中…</div>
+        <div class="muted" style="font-size:12px; margin-top:10px;">
+          调用方式：请求 <code>model: "group:组ID"</code>（演练场/令牌/任何 OpenAI 客户端均可）。组内模型按列表顺序优先；
+          组绑定 Key 池后，该组请求只用绑定的 Key（首选失败自动换下一把）；未绑定则用渠道默认 Key 池。
+          健康分调序对路由组不生效，顺序即你所选。
+        </div>
+      </div>
+      <!-- 默认路由（任务链路 + 别名）：与自定义路由组并列的卡片，详情点「编辑」在对话框内展开 -->
+      <div class="card">
+        <div class="card-title">默认路由<span class="note">请求未指定模型时按任务类型走此链路 · 别名提供请求名 → 真实模型映射</span>
+          <span class="tail"><button type="button" class="ghost sm" data-action="open-defaults">编辑</button></span></div>
+        <div id="def_list" class="muted" style="font-size:13px">加载中…</div>
+        <div class="muted" style="font-size:12px; margin-top:10px;">
+          六个任务类型（代码搜索/架构分析/内容写作/视觉任务/通用/embedding）各有一条链路，链内顺序=调用优先级，失败自动降级到下一条；
+          智能路由分档、健康分调序均作用于默认链路。
+        </div>
+      </div>
+    </div>
+
+    <!-- 默认路由编辑对话框：任务链路 + 别名两个标签 -->
+    <dialog id="dlgDefaults" class="dialog-wide" aria-labelledby="defaults_title">
+      <h3 id="defaults_title">编辑默认路由</h3>
+      <div class="flex" role="tablist" aria-label="默认路由编辑类型" style="gap:8px; margin-bottom:12px">
+        <button type="button" role="tab" class="ghost sm" id="tab_chains_btn" data-action="defaults-tab" data-tab="chains" aria-controls="defaults_chains" aria-selected="true">任务路由链路</button>
+        <button type="button" role="tab" class="ghost sm" id="tab_alias_btn" data-action="defaults-tab" data-tab="alias" aria-controls="defaults_alias" aria-selected="false">模型别名</button>
+      </div>
+      <div id="defaults_chains" role="tabpanel" aria-labelledby="tab_chains_btn" style="max-height:520px; overflow:auto">
+        <div id="vc_chains"></div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button type="button" data-action="save-chains">保存链路</button>
+          <button type="button" class="ghost" data-action="reload-state">从服务器还原</button>
+        </div>
+      </div>
+      <div id="defaults_alias" role="tabpanel" aria-labelledby="tab_alias_btn" style="max-height:520px; overflow:auto; display:none">
+        <div id="vc_aliases"></div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button type="button" data-action="add-alias">＋ 加别名</button>
+          <button type="button" data-action="save-aliases">保存别名</button>
+        </div>
+        <div class="muted" style="font-size:12px; margin-top:8px;">保存后立即生效（配置热重载，无需重启网关）。别名最多 3 跳解析，防止成环。</div>
+      </div>
+      <div class="flex" style="margin-top:14px; justify-content:flex-end">
+        <button type="button" class="ghost" data-action="close-dialog" data-dialog="dlgDefaults">关闭</button>
+      </div>
+    </dialog>
+
+    <!-- 路由组编辑对话框 -->
+    <dialog id="dlgRouteGroup" class="dialog-wide" aria-labelledby="rg_dlg_title">
+      <h3 id="rg_dlg_title">新建路由组</h3>
+      <div class="flex" style="gap:10px; flex-wrap:wrap">
+        <div class="route-field route-field-name"><label for="rg_name">组名称（请求 model 可用 <code>group:名称</code> 或 <code>group:组ID</code>）</label><input id="rg_name" placeholder="如：工作台快速组"></div>
+        <div class="route-field route-field-note"><label for="rg_note">备注</label><input id="rg_note" placeholder="用途说明（可选）"></div>
+      </div>
+      <div class="row" style="margin-top:10px; align-items:flex-start">
+        <!-- 左：模型圈选 -->
+        <div class="route-picker-pane">
+          <label>模型范围（勾选加入组，顺序=调用优先级）</label>
+          <div class="flex" style="gap:6px; margin:4px 0 6px">
+            <input id="rg_search" data-action="filter-rg-picker" placeholder="搜索模型 ID / 供应商…" aria-label="搜索路由组模型" style="flex:1">
+            <select id="rg_prov" data-action="filter-rg-picker" aria-label="按供应商筛选路由组模型" style="width:130px"><option value="">全部供应商</option></select>
+          </div>
+          <div id="rg_picker" class="mono" style="max-height:280px; overflow:auto; border:1px solid var(--line2); border-radius:6px; padding:6px; font-size:12px"></div>
+        </div>
+        <!-- 右：已选列表 + Key 池 -->
+        <div class="route-selected-pane">
+          <label>已选模型（上移/下移调优先级）</label>
+          <div id="rg_selected" class="mono" style="min-height:60px; max-height:220px; overflow:auto; border:1px solid var(--line2); border-radius:6px; padding:6px; font-size:12px; margin:4px 0 10px"></div>
+          <label>供应商 Key 池绑定（可选，留空用渠道默认池）</label>
+          <div id="rg_keys" style="font-size:12px; margin:4px 0"></div>
+          <label style="display:flex; gap:6px; align-items:flex-start; margin-top:6px; cursor:pointer">
+            <input type="checkbox" id="rg_smart" style="width:auto; margin-top:2px">
+            <span style="flex:1"><strong>智能路由（按任务难度分档）</strong><br>
+            <span class="faint" style="font-size:11px">开启后自动分析请求内容难度：简单任务（翻译/润色/格式化）优先走轻量档模型（flash/lite/mini 系），复杂任务（架构/推理/调试）优先走深度档模型（pro/ultra/max 系），其余走常规档。档位由模型命名与官方价格自动判定，无需手动标注。</span></span>
+          </label>
+          <div id="rg_tiers" class="mono" style="font-size:11px; margin-top:6px"></div>
+          <label style="display:flex; gap:6px; align-items:center; margin-top:6px; cursor:pointer">
+            <input type="checkbox" id="rg_active" style="width:auto"> 保存后立即启用该组（接管 auto 请求；同组互斥，启用新组会停用其他组）
+          </label>
+        </div>
+      </div>
+      <div class="flex" style="margin-top:14px">
+        <span class="muted" id="rg_hint" style="font-size:12px; flex:1"></span>
+        <button type="button" class="ghost" data-action="close-dialog" data-dialog="dlgRouteGroup">取消</button>
+        <button type="button" data-action="save-route-group">保存路由组</button>
+      </div>
+    </dialog>
+
+    <!-- ================= 设置 ================= -->
+    <div class="page" id="page-settings">
+      <p id="readonly_banner" class="readonly-banner" style="display:none"></p>
+      <div class="row">
+        <div class="settings-pane">
+          <div class="card">
+            <div class="card-title">网关参数<span class="note">Gateway parameters</span></div>
+            <div class="kv" style="margin-top:6px">
+              <span class="muted">端口</span><span class="mono" id="s_port" style="color:var(--mint)">—</span>
+              <span class="muted">路由策略</span>
+              <select id="s_strategy" data-setting-field aria-label="路由策略">
+                <option value="chain">chain — 严格按链路顺序（推荐）</option>
+                <option value="weighted">weighted — 链路头部按权重随机分流</option>
+              </select>
+              <span class="muted">weighted 分流池大小</span><input id="s_pool" data-setting-field aria-label="weighted 分流池大小" type="number" min="1" max="10">
+              <span class="muted">请求超时（ms）</span><input id="s_timeout" data-setting-field aria-label="请求超时（毫秒）" type="number" min="5000">
+              <span class="muted">流式空闲超时（ms）</span><input id="s_idle" data-setting-field aria-label="流式空闲超时（毫秒）" type="number" min="5000">
+              <span class="muted">自动禁用阈值（连续失败次数，0=关）</span><input id="s_ban" data-setting-field aria-label="自动禁用阈值" type="number" min="0">
+              <span class="muted">自动禁用时长（分钟）</span><input id="s_banmin" data-setting-field aria-label="自动禁用时长（分钟）" type="number" min="1">
+              <span class="muted">允许远程访问管理台</span>
+              <select id="s_remote" data-setting-field aria-label="允许远程访问管理台"><option value="false">否（仅本机）</option><option value="true">是</option></select>
+              <span class="muted">IP 白名单（每行一条 IP 或 CIDR，留空=不限制来源）</span>
+              <textarea id="s_ipallow" data-setting-field aria-label="IP 白名单" rows="3" class="mono" placeholder="203.0.113.0/24&#10;10.0.0.5"></textarea>
+              <span class="muted">可信反向代理网段（只有来自这些网段的请求才采信 X-Forwarded-For）</span>
+              <textarea id="s_proxies" data-setting-field aria-label="可信反向代理网段" rows="2" class="mono" placeholder="127.0.0.1&#10;10.0.0.0/8"></textarea>
+              <span class="muted">全局限流（单 IP 每窗口最大请求数 / 窗口秒数）</span>
+              <div class="flex" style="gap:8px">
+                <input id="s_rl_max" data-setting-field aria-label="限流最大请求数" type="number" min="1" style="flex:1">
+                <input id="s_rl_win" data-setting-field aria-label="限流窗口秒数" type="number" min="1" style="flex:1">
+              </div>
+              <span class="muted">HTTPS（证书与私钥路径；留空则用明文 HTTP，建议置于反向代理之后）</span>
+              <div class="flex" style="gap:8px">
+                <input id="s_tls_cert" data-setting-field aria-label="TLS 证书路径" class="mono" placeholder="证书路径" style="flex:1">
+                <input id="s_tls_key" data-setting-field aria-label="TLS 私钥路径" class="mono" placeholder="私钥路径" style="flex:1">
+              </div>
+              <div id="netguard_hint" class="muted" style="font-size:12px"></div>
+              <span class="muted">Webhook 通知 URL（熔断/降级/全链失败时 POST，飞书/Telegram 机器人）</span>
+              <input id="s_webhook" data-setting-field aria-label="Webhook 通知 URL" class="mono" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/... （留空关闭）">
+              <span class="muted">请求/响应全文回放（日志页可查看原文，内存保留 50 条）</span>
+              <select id="s_replay" data-setting-field aria-label="请求响应全文回放"><option value="false">关闭</option><option value="true">开启</option></select>
+              <span class="muted">精确响应缓存（相同请求 24h 内直接返回，省额度）</span>
+              <select id="s_cache" data-setting-field aria-label="精确响应缓存"><option value="true">开启</option><option value="false">关闭</option></select>
+              <span class="muted">模型清单自动同步间隔（小时）</span><input id="s_modelsync" data-setting-field aria-label="模型清单自动同步间隔（小时）" type="number" min="0.5" step="0.5">
+              <span class="muted">价格自动同步间隔（小时）</span><input id="s_pricesync" data-setting-field aria-label="价格自动同步间隔（小时）" type="number" min="0.5" step="0.5">
+              <span class="muted">未知模型触发即时同步（请求打错 ID 时自动拉全渠道清单）</span>
+              <select id="s_autosync" data-setting-field aria-label="未知模型即时同步"><option value="true">开启</option><option value="false">关闭</option></select>
+            </div>
+            <div style="margin-top:16px; display:flex; gap:8px;">
+              <button type="button" data-action="save-settings">保存设置</button>
+              <button type="button" class="ghost" data-action="regenerate-key">重置主密钥</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-pane">
+          <div class="card">
+            <div class="card-title">配置备份<span class="note">Backup &amp; restore</span></div>
+            <div class="muted" style="font-size:12px; margin-bottom:10px;">默认导出已脱敏配置；导入时会自动保留现有密钥。敏感回滚应使用项目加密归档工具。</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="ghost" data-action="export-config">导出配置</button>
+              <label class="ghost" for="importFile" style="display:inline-block; padding:6px 16px; border:1px solid var(--line2); border-radius:3px; cursor:pointer; font-family:var(--font-d); font-size:13px;">导入配置<input type="file" id="importFile" data-action="import-config" accept="application/json,.json" style="display:none"></label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">管理员登录<span class="note">设置长期稳定的登录 Token</span></div>
+            <div id="admintoken_status" class="muted" style="font-size:12px; margin-bottom:10px;">正在检测当前 Token 强度…</div>
+            <label for="s_admintoken">新管理 Token</label>
+            <input id="s_admintoken" type="password" autocomplete="new-password" placeholder="至少 16 个字符，建议 20 位以上" data-action="preview-admin-token">
+            <div id="admintoken_strength" style="margin-top:6px; font-size:12px;"></div>
+            <label for="s_admintoken2" style="margin-top:8px">确认新 Token</label>
+            <input id="s_admintoken2" type="password" autocomplete="new-password" data-action="preview-admin-token">
+            <div class="muted" style="font-size:12px; margin-top:6px;">
+              更新 Token 会撤销其他所有管理会话；当前浏览器自动获得新会话，无需重新登录。<br>
+              强度要求：≥16 位、字符种类 ≥5、不以 admin/password/token 等开头、不使用常见弱口令。设置后长期有效，重启与热重载都不会改变它。
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+              <button type="button" data-action="save-admin-token">更新 Token</button>
+              <button type="button" class="ghost" data-action="load-admin-token-status">检测当前强度</button>
+              <button type="button" class="ghost" data-action="logout">退出全部管理会话</button>
+            </div>
+          </div>
+          <div class="card" id="users_card">
+            <div class="card-title">用户账户<span class="note">账户池登录 · 密码只存 scrypt 哈希</span>
+              <span class="tail"><button type="button" data-action="load-users">↻ 刷新</button>
+              <button type="button" data-action="open-user-dialog">＋ 新建用户</button></span>
+            </div>
+            <p class="muted" id="users_remote_note" style="font-size:12px; margin:0 0 10px"></p>
+            <div style="overflow-x:auto">
+              <table id="users_table">
+                <thead><tr><th>用户名</th><th>角色</th><th>状态</th><th>最近登录</th><th>操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="muted" style="font-size:12px; margin-top:8px">
+              角色 <b>user</b> 只读看板与日志，无法修改任何配置；<b>admin</b> 与 Token 持有者同级。禁用账户或重置密码会立即撤销该账户的所有会话。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">ZCode 接入</div>
+            <pre id="zcode">—</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<dialog id="dlgAdd" aria-labelledby="provider_dialog_title">
+  <h3 id="provider_dialog_title">新增 / 更新渠道</h3>
+  <label for="f_name">名称（唯一标识，如 myprovider）</label><input id="f_name" autocomplete="off">
+  <label for="f_display">显示名</label><input id="f_display" autocomplete="off">
+  <label for="f_base">Base URL（OpenAI 兼容，如 https://api.example.com/v1）</label><input id="f_base" type="url" autocomplete="url">
+  <label for="f_key">API Key（更新时留空=保留原 Key）</label><input id="f_key" type="password" autocomplete="new-password" placeholder="sk-...">
+  <label for="f_keys">附加 Key 池（每行一把；未触碰不提交，明确清空才清空）</label><textarea id="f_keys" rows="3" class="mono" spellcheck="false" autocomplete="off" placeholder="sk-aaa&#10;sk-bbb"></textarea>
+  <label for="f_weight">权重（weighted 策略分流用，默认 1）</label><input id="f_weight" type="number" min="1" value="1">
+  <label for="f_limit">日限额（次/天，留空为不限）</label><input id="f_limit" type="number" min="1">
+  <label for="f_interval">最小间隔（毫秒，防速率限制）</label><input id="f_interval" type="number" min="0" value="300">
+  <div class="flex" style="gap:10px">
+    <div style="flex:1"><label for="f_tpm">TPM 上限（近 1h tokens，留空不限）</label><input id="f_tpm" type="number" min="1" placeholder="如 100000"></div>
+    <div style="flex:1"><label for="f_tpd">TPD 上限（今日 tokens，留空不限）</label><input id="f_tpd" type="number" min="1" placeholder="如 1000000"></div>
+  </div>
+  <label for="f_models">模型列表（JSON 数组；type: chat(默认)/embedding；priceIn/priceOut = USD/百万 tokens，付费模型计花费）</label>
+  <textarea id="f_models" rows="6" class="mono" spellcheck="false">[{"id":"model-id","free":true,"context":128000,"output":8192,"vision":false,"tags":["general"]},{"id":"paid-model","priceIn":0.5,"priceOut":1.5}]</textarea>
+  <div class="dialog-foot">
+    <button type="button" class="ghost" data-action="close-dialog" data-dialog="dlgAdd">取消</button>
+    <button type="button" data-action="save-provider">保存</button>
+  </div>
+</dialog>
+
+<dialog id="dlgUser" aria-labelledby="user_dialog_title">
+  <h3 id="user_dialog_title">新建用户账户</h3>
+  <label for="u_username">用户名</label>
+  <input id="u_username" autocomplete="off" placeholder="3-32 位字母、数字、点、下划线或连字符">
+  <label for="u_password">初始密码</label>
+  <input id="u_password" type="password" autocomplete="new-password" placeholder="至少 12 个字符">
+  <label for="u_role">角色</label>
+  <select id="u_role">
+    <option value="user">user — 只读看板与日志</option>
+    <option value="admin">admin — 与 Token 持有者同级</option>
+  </select>
+  <div class="flex" style="margin-top:12px">
+    <label style="margin:0"><input type="checkbox" id="u_must_change" checked style="width:auto"> 首次登录后要求修改密码</label>
+  </div>
+  <div class="muted" style="font-size:12px; margin-top:8px">
+    密码仅以 scrypt + 独立随机盐的哈希形式落盘，服务端不保留明文。创建后请把密码安全地告知用户。
+  </div>
+  <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
+    <button type="button" class="ghost" data-action="close-dialog" data-dialog="dlgUser">取消</button>
+    <button type="button" data-action="create-user">创建用户</button>
+  </div>
+</dialog>
+
+<dialog id="dlgToken" aria-labelledby="token_dialog_title">
+  <h3 id="token_dialog_title">新增 / 编辑令牌</h3>
+  <label for="t_name">名称</label><input id="t_name" autocomplete="off" placeholder="如 zcode-client">
+  <label for="t_key">Key（新增留空自动生成；编辑留空不变）</label><input id="t_key" class="mono" type="password" autocomplete="new-password" placeholder="sk-gw-...">
+  <label for="t_qtype">额度类型</label>
+  <select id="t_qtype">
+    <option value="">不限</option>
+    <option value="requests">按请求次数</option>
+    <option value="tokens">按 token 总量（入+出）</option>
+    <option value="usd">按美元预算（USD）</option>
+  </select>
+  <label for="t_qlimit">额度上限</label><input id="t_qlimit" type="number" min="1" step="0.01" placeholder="配合额度类型使用">
+  <label for="t_models">模型范围（JSON 数组，空=不限；支持 "provider/*" 与裸模型 ID）</label>
+  <textarea id="t_models" rows="3" class="mono" spellcheck="false">[]</textarea>
+  <label for="t_rpm">RPM 限流（次/分钟，留空不限）</label><input id="t_rpm" type="number" min="1">
+  <label for="t_exp">过期时间（留空永不过期）</label><input id="t_exp" type="date">
+  <div class="flex" style="margin-top:14px">
+    <label style="margin:0"><input type="checkbox" id="t_enabled" checked style="width:auto"> 启用</label>
+    <span class="spacer"></span>
+    <button type="button" class="ghost" data-action="close-dialog" data-dialog="dlgToken">取消</button>
+    <button type="button" data-action="save-token">保存</button>
+  </div>
+</dialog>
+
+<dialog id="dlgReplay" aria-labelledby="replay_dialog_title">
+  <h3 id="replay_dialog_title">请求 / 响应回放<span class="note" id="rp_meta"></span></h3>
+  <label>请求 messages</label>
+  <pre id="rp_request" class="mono" style="max-height:220px; overflow:auto; white-space:pre-wrap; background:var(--inset); padding:10px; border-radius:6px; font-size:12px;"></pre>
+  <label>响应内容</label>
+  <pre id="rp_response" class="mono" style="max-height:260px; overflow:auto; white-space:pre-wrap; background:var(--inset); padding:10px; border-radius:6px; font-size:12px;"></pre>
+  <div class="flex" style="margin-top:14px">
+    <span class="spacer"></span>
+    <button type="button" class="ghost" data-action="close-dialog" data-dialog="dlgReplay">关闭</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="/admin/assets/admin-runtime.js"></script>
+<script src="/admin/assets/admin-dashboard.js"></script>
+<script src="/admin/assets/admin-providers.js"></script>
+<script src="/admin/assets/admin-catalog.js"></script>
+<script src="/admin/assets/admin-tokens-logs.js"></script>
+<script src="/admin/assets/admin-routing.js"></script>
+<script src="/admin/assets/admin-settings-playground.js"></script>
+<script src="/admin/assets/admin-boot.js"></script>
+</body>
+</html>

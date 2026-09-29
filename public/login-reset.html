@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <!-- 保持与登录页一致：禁用脚本与 fetch，全部交互走原生 form POST -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'none'; object-src 'none'; script-src 'none'; style-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/admin/assets/login.css">
+  <title>恢复管理员 Token · Model Gateway</title>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="reset-title">
+      <header>
+        <p>MODEL GATEWAY</p>
+        <h1 id="reset-title">忘记管理员 Token</h1>
+        <p>本网关是单管理员本机服务，Token 即唯一凭据，<strong>不提供网页一键重置</strong>（那会让任何能打开本页面的人接管你的网关）。请按下面方式在本机恢复。</p>
+      </header>
+
+      <ol class="steps">
+        <li>
+          <h2>方式一：从配置文件读取（推荐）</h2>
+          <p>打开项目目录下的 <code>config.json</code>，查看 <code>gateway.adminToken</code> 字段，那就是当前的管理员 Token。</p>
+          <p class="path" id="cfgpath">H:\08_AI Agent\website\model-gateway\config.json</p>
+        </li>
+        <li>
+          <h2>方式二：重新生成一个 Token</h2>
+          <p>编辑同一个 <code>config.json</code>，把 <code>gateway.adminToken</code> 改成任意满足强度要求的新值，然后<strong>重启网关</strong>（热重载不会让弱 Token 生效，但强 Token 会）。</p>
+          <p>强度要求：≥16 位、字符种类 ≥5 种、不以 admin/password/token 等词开头、不使用常见弱口令。</p>
+          <pre>gateway.adminToken 示例值：
+Zgw-Console-9f3kQx#7bLp2026</pre>
+        </li>
+        <li>
+          <h2>方式三：环境变量固定（防止配置文件泄露）</h2>
+          <p>在启动网关前设置环境变量，它会覆盖配置文件中的值：</p>
+          <pre>Windows PowerShell：
+  $env:MODEL_GATEWAY_ADMIN_TOKEN = 'Zgw-Console-9f3kQx#7bLp2026'
+
+Windows 永久生效（setx 只对新终端生效）：
+  setx MODEL_GATEWAY_ADMIN_TOKEN "Zgw-Console-9f3kQx#7bLp2026"
+
+macOS / Linux：
+  export MODEL_GATEWAY_ADMIN_TOKEN='Zgw-Console-9f3kQx#7bLp2026'</pre>
+          <p>设了环境变量后，网关每次启动都以它为准，改配置文件不会生效。</p>
+        </li>
+      </ol>
+
+      <footer>
+        <p><a href="/admin/login">← 返回登录</a></p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

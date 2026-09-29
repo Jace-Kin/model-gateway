@@ -1,0 +1,35 @@
+{
+  "scope": "Single request per previously identified official page. No redirects or retries. HTTP status and title do not establish launch dates or absence of official evidence.",
+  "checks": [
+    {
+      "provider": "nvidia",
+      "url": "https://docs.nvidia.com/nim/large-language-models/latest/about-nim-llm/release-notes.html",
+      "checkedAt": "2026-09-17T07:56:19.981Z",
+      "httpStatus": 200,
+      "bytes": 44608,
+      "titleSnippet": "Release Notes &#8212; NVIDIA NIM for Large Language Models (LLM) and Vision Language Models (VLM)",
+      "redirectLocation": null,
+      "result": "page_fetched_launch_date_not_established"
+    },
+    {
+      "provider": "sensenova",
+      "url": "https://www.sensenova.cn/models",
+      "checkedAt": "2026-09-17T07:56:19.313Z",
+      "httpStatus": 200,
+      "bytes": 47774,
+      "titleSnippet": "日日新 - 商汤科技大模型平台 | SenseNova",
+      "redirectLocation": null,
+      "result": "page_fetched_launch_date_not_established"
+    },
+    {
+      "provider": "dots",
+      "url": "https://www.askdiandian.com/",
+      "checkedAt": "2026-09-17T07:56:19.332Z",
+      "httpStatus": 200,
+      "bytes": 48589,
+      "titleSnippet": "点点",
+      "redirectLocation": null,
+      "result": "page_fetched_launch_date_not_established"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'none'; object-src 'none'; script-src 'none'; style-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/admin/assets/login.css">
+  <title>修改管理员 Token · Model Gateway</title>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="change-title">
+      <header>
+        <p>MODEL GATEWAY</p>
+        <h1 id="change-title">修改管理员 Token</h1>
+        <p>需要输入<strong>当前 Token</strong> 以验证身份。修改成功后会自动使用新 Token 登录。</p>
+      </header>
+
+      <form id="change-form" method="post" action="/admin/login/change" accept-charset="utf-8">
+        <input type="hidden" name="next" value="/admin">
+        <label for="current">当前 Token</label>
+        <input
+          id="current"
+          name="current"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        >
+
+        <label for="token">新 Token</label>
+        <input
+          id="token"
+          name="token"
+          type="password"
+          autocomplete="new-password"
+          autocapitalize="none"
+          spellcheck="false"
+          minlength="16"
+          required
+          aria-describedby="token-help"
+        >
+
+        <label for="confirm">确认新 Token</label>
+        <input
+          id="confirm"
+          name="confirm"
+          type="password"
+          autocomplete="new-password"
+          autocapitalize="none"
+          spellcheck="false"
+          minlength="16"
+          required
+        >
+
+        <p id="token-help">要求：≥16 位、字符种类 ≥5 种、不以 admin/password/token 等开头。修改后旧 Token 立即失效，所有已登录设备需重新登录。</p>
+        <button type="submit">验证并更新</button>
+      </form>
+
+      <footer>
+        <p><a href="/admin/login">← 返回登录</a> · <a href="/admin/login/reset">忘记 Token？</a></p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

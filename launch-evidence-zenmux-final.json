@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "checkedDate": "2026-09-17",
+    "channel": "Zenmux",
+    "scope": "Official ZenMux availability announcements, not upstream model release dates. This file does not complete launch-date coverage for other suppliers.",
+    "window": {
+      "from": "2026-09-10",
+      "to": "2026-09-17",
+      "interpretation": "User-specified calendar dates, inclusive; fetched records compared using their UTC publishedAt date. This is not the earlier rolling 168-hour window. September 17 coverage extends only to retrieval, not the end of that day."
+    },
+    "method": "Read existing launch-evidence-aggregators.json and launch-evidence-followup.json; use WebFetch and Node HTTPS on public pages, their linked public client scripts, and client-identified data endpoints. No browser, keys, login session, business-code changes, or security probing. Generated an ephemeral anonymous client nonce according to the site's own public request wrapper; no nonce or cookie values retained.",
+    "status": "partially_verified",
+    "modelLaunchDatesStatus": "unverified",
+    "acceptedRecordCount": 0,
+    "coverageWarning": "Successfully fetching all 49 records returned by the changelog endpoint is not proof that every ZenMux model launch was announced there. Candidate timestamps remain unverified."
+  },
+  "priorEvidence": {
+    "file": "H:/08_AI Agent/website/model-gateway/launch-evidence-aggregators.json",
+    "priorStatus": "unverified",
+    "priorProblem": "POST /api/frontend/public/changelog/list returned HTTP 500 with attempted payloads. Earlier evidence explicitly did not establish absence of announcements.",
+    "resolution": "Independently identified the list payload, serialization and anonymous request convention from scripts actually linked by /changelog. Correct client-equivalent requests returned HTTP 200.",
+    "causalityLimit": "Prior exact request headers and bodies were not reconstructed or tested in controlled comparisons. Missing anonymous client nonce is a supported explanation, not a proven sole cause of every prior 500.",
+    "correction": "An initial statement in this session incorrectly treated the request wrapper's data option as an extra HTTP JSON envelope. That test received HTTP 302 redirecting to /500. Serializer inspection confirmed the body must instead be the flat page/pageSize object. No successful envelope request was observed."
+  },
+  "sources": {
+    "changelogPage": "https://zenmux.ai/changelog",
+    "changelogClient": "https://cdn.marmot-cloud.com/page/zenmux-next/_next/static/chunks/app/changelog/page-3f17384df06519a1.js",
+    "requestClient": "https://cdn.marmot-cloud.com/page/zenmux-next/_next/static/chunks/1638-201ccf5e4f67a96a.js",
+    "dateAndSearchClient": "https://cdn.marmot-cloud.com/page/zenmux-next/_next/static/chunks/62978-2264683e3694bf1b.js",
+    "modelDocumentation": "https://zenmux.ai/docs/api/openai/openai-list-models.html",
+    "modelCatalog": "https://zenmux.ai/api/v1/models",
+    "navigationCatalog": "https://zenmux.ai/api/frontend/provider/listAndModel",
+    "modelDetailExample": "https://zenmux.ai/deepseek/deepseek-v4.1-flash",
+    "modelsPage": "https://zenmux.ai/models"
+  },
+  "officialAnnouncementFeed": {
+    "status": "verified_public_source",
+    "url": "https://zenmux.ai/api/frontend/public/changelog/list",
+    "method": "POST",
+    "contentType": "application/json",
+    "initialBody": { "page": 1, "pageSize": 10 },
+    "clientFollowupBody": { "page": 1, "pageSize": 2000 },
+    "payloadDerivation": "Module 65646 calls d({page:1,pageSize:10}); when total exceeds the initial result count it calls d({page:1,pageSize:2e3}). d passes {data:e} to module 60555. Module 98501 serializes JSON.stringify(l.data), so data is a wrapper option, not an HTTP body envelope. The 2000 value was observed in the client, not guessed.",
+    "anonymousRequestConvention": "Module 98501 generates a random UUID when the anonymous ctoken is absent, sets a same-origin ctoken cookie, and appends the same ctoken as a query parameter for POST. This session used a fresh generated value only, without reading any stored cookie or credential. Values are intentionally omitted.",
+    "responseShape": {
+      "total": "number",
+      "changelogs": [ { "id": "string", "title": "string", "version": "string", "content": "Markdown string", "publishedAt": "ISO timestamp" } ]
+    },
+    "observations": {
+      "fullFetchHttpStatus": 200,
+      "requestedPageSize": 2000,
+      "total": 49,
+      "returnedCount": 49,
+      "followupFirstPageHttpStatus": 200,
+      "inWindowCount": 5,
+      "latestReturnedPublication": "2026-09-14T08:43:16.000Z"
+    },
+    "dateRendering": "Module 13364 formats publishedAt via new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date(value)); no explicit timezone is set, so the displayed day can depend on viewer timezone.",
+    "dateSemantics": "publishedAt supplies the displayed changelog publication date. It is not an independently documented first-callable instant. An explicit model 'now available' statement may support a dated availability announcement at day precision, not necessarily the first actual service time.",
+    "stability": "Official public frontend dependency, not a documented stable external API contract. Client chunk filenames and schema may change."
+  },
+  "fieldSemantics": {
+    "created": {
+      "definitionStatus": "verified_documented",
+      "officialQuote": "The model creation timestamp (Unix timestamp).",
+      "sourceURL": "https://zenmux.ai/docs/api/openai/openai-list-models.html",
+      "firstAvailabilityOnZenmuxStatus": "unverified",
+      "decision": "Do not use as ZenMux launch time. Model creation is not explicitly defined as first platform availability."
+    },
+    "publish_time": {
+      "definitionStatus": "unverified",
+      "observedType": "Date string in the fetched model records, e.g. 2026-09-10",
+      "observedClientUse": "HeaderSearch in module 17689 groups models by dayjs(model.publish_time).format('MMMM YYYY') and sorts groups/models by that field. This establishes month grouping and sorting only, not the business definition or a 'newly launched on ZenMux' label.",
+      "documentationResult": "No publish_time definition found on the official OpenAI list-models documentation page inspected.",
+      "counterexampleToOverinterpretation": "The DeepSeek V4.1 Flash detail page has publish_time=2026-09-10, but its FAQ describes September 10 as an upstream DeepSeek release. Matching dates do not establish that publish_time universally means upstream release either.",
+      "upstreamQuote": "DeepSeek V4.1 Flash is a multimodal Mixture-of-Experts (MoE) model released by DeepSeek on September 10, 2026.",
+      "sourceURL": "https://zenmux.ai/deepseek/deepseek-v4.1-flash",
+      "firstAvailabilityOnZenmuxStatus": "unverified",
+      "decision": "Candidate discovery only; do not mark as a verified ZenMux launch date.",
+      "coordinatorCorrection2026_09_17": "The publication-date convention was an assistant proposal, not a verified user decision. User acceptance still requires the supplier's actual model launch date. publish_time remains unverified and is excluded from newModels.",
+      "uiMonthGroupingEvidence": {
+        "seenInClientCode": true,
+        "seenVisuallyRendered": false,
+        "file": "https://cdn.marmot-cloud.com/page/zenmux-next/_next/static/chunks/62978-2264683e3694bf1b.js",
+        "module": "17689 HeaderSearch",
+        "quote": "a.forEach(e=>{let t=g()(e.publish_time),a=t.isValid()?t.format(\"MMMM YYYY\"):\"Unknown\";n.has(a)||n.set(a,[]),n.get(a)?.push(e)})",
+        "rendering": "Groups are labeled by the formatted month string and shown in the header search popover below the providers label; each model entry links to /{slug}. Sorting also uses publish_time.",
+        "dataSource": "GET https://zenmux.ai/api/frontend/provider/listAndModel (module 49223), 216 models observed, 5 with publish_time in 2026-09-10..17.",
+        "limit": "Month grouping is the only publish_time use observed, and only in this header search component's code. No visible page label defines publish_time, the /models page chunk (app/models/page-94fcde9ae5746416.js) contains zero publish_time references, and no official documentation defines it. Month grouping does not verify the field's business meaning."
+      }
+    }
+  },
+  "records": [],
+  "inWindowChangelogReview": [
+    {
+      "id": "2638CL6mk29x14613689",
+      "publishedAt": "2026-09-14T08:43:16.000Z",
+      "version": "v1.2.10",
+      "title": "Personal Usage & Cost Platform API",
+      "quote": "Console analytics are now available programmatically through two Platform API endpoints:",
+      "classification": "analytics_feature_not_model_launch",
+      "accepted": false
+    },
+    {
+      "id": "2637CL4qMLeS14613688",
+      "publishedAt": "2026-09-11T03:51:30.000Z",
+      "version": "v1.2.8",
+      "title": "xAI Responses-Native Reasoning Input Fix",
+      "quote": "Fixed xAI responses-native requests failing when reasoning input items contain null content.",
+      "classification": "bug_fix_not_model_launch",
+      "accepted": false
+    },
+    {
+      "id": "2637CLuHWVgj14613687",
+      "publishedAt": "2026-09-11T01:58:34.000Z",
+      "version": "v1.2.7",
+      "title": "Model Detail Benchmarks Now Public",
+      "quote": "The **Benchmarks** section on the model detail page is now public.",
+      "classification": "benchmark_visibility_not_model_launch",
+      "accepted": false
+    },
+    {
+      "id": "2637CLScKtNv14613686",
+      "publishedAt": "2026-09-10T12:45:49.000Z",
+      "version": "v1.2.6",
+      "title": "Image Studio Multi-Output, Chat Navigation, and Pricing Filter Refinements",
+      "quote": "Image Studio now supports generating **multiple outputs** in a single run.",
+      "classification": "feature_and_bug_fixes_not_model_launch",
+      "accepted": false
+    },
+    {
+      "id": "2637CLGR6SFD14613685",
+      "publishedAt": "2026-09-10T08:40:39.000Z",
+      "version": "v1.2.5",
+      "title": "Azure Responses API Image Generation, Token Package Previews, and Model Price Filters",
+      "availabilityQuote": "The required image-generation models are now available through the Azure provider, so image tool calls can run on supported Azure GPT requests.",
+      "contextQuote": "**Azure GPT models** now support image generation tools in the **Responses API**.",
+      "classification": "dated_provider_capability_availability_announcement_without_specific_model_identity",
+      "model": null,
+      "accepted": false,
+      "reason": "Real availability language exists, but the announcement does not name the required image-generation models or their slugs. Cannot infer which GPT/image models first launched on ZenMux from this family-level capability announcement."
+    }
+  ],
+  "unverifiedModelTimestampCandidates": {
+    "status": "unverified",
+    "sourceURL": "https://zenmux.ai/api/v1/models",
+    "httpStatus": 200,
+    "catalogCount": 189,
+    "navigationCatalogCount": 216,
+    "countExplanation": "Five candidates fall in the inclusive calendar window. Prior evidence used a rolling 168-hour window starting at 2026-09-10T06:37:51.595Z, which excludes DeepSeek's 04:11:08Z created timestamp. Different window definitions must not be treated as equivalent. Catalog counts come from distinct endpoints and are not evidence of launch coverage.",
+    "models": [
+      { "model": "inclusionai/ling-3.0-flash-vl", "created": 1789455910, "createdUTC": "2026-09-15T07:05:10.000Z", "publish_time": "2026-09-15", "launchDateVerified": false },
+      { "model": "atria-asi/atria-dawn-preview", "created": 1789364855, "createdUTC": "2026-09-14T05:47:35.000Z", "publish_time": "2026-09-14", "launchDateVerified": false },
+      { "model": "moonshotai/kimi-k2.8-preview", "created": 1789379421, "createdUTC": "2026-09-14T09:50:21.000Z", "publish_time": "2026-09-14", "launchDateVerified": false },
+      { "model": "sakana/fugu-ultra-v2", "created": 1789112624, "createdUTC": "2026-09-11T07:43:44.000Z", "publish_time": "2026-09-11", "launchDateVerified": false },
+      { "model": "deepseek/deepseek-v4.1-flash", "created": 1789013468, "createdUTC": "2026-09-10T04:11:08.000Z", "publish_time": "2026-09-10", "launchDateVerified": false }
+    ]
+  },
+  "supplementaryBlogReview": {
+    "status": "partially_checked",
+    "endpoint": "https://zenmux.ai/api/frontend/public/blogs/list",
+    "endpointDerivation": "Module 60555 in the changelog client also declares this public POST endpoint, with application/json and data serialized by the same wrapper. Blog request pagination was not fully traced to its own page caller; it is not the recommended primary automatic source here.",
+    "httpStatus": 200,
+    "reportedCount": 32,
+    "reviewExtent": "Inspected returned newest titles and an excerpt of one in-window GPT-6 Astra guide, not all blog bodies. No exhaustive absence claim.",
+    "example": {
+      "sourceURL": "https://zenmux.ai/blog/how-to-use-gpt-6-astra-a-practical-access-usage-guide",
+      "publishedAt": "2026-09-13T14:08:13.000Z",
+      "model": "openai/gpt-6-astra",
+      "quote": "For API development, ZenMux provides GPT-6 Astra through the model slug `openai/gpt-6-astra`.",
+      "decision": "Availability guidance, not an explicit first-launch date. Article publication must not be substituted for model launch. Excluded from records."
+    }
+  },
+  "maintenanceRecommendations": [
+    "Use /changelog as the human source URL and the verified public changelog list as its machine-readable source. Rediscover linked script URLs when the client changes; do not hard-code build hashes as permanent endpoints.",
+    "Keep requests anonymous and read-only. Follow the public client's flat JSON serialization and fresh client-generated nonce convention; never read application keys, saved browser cookies, or account sessions. Do not log cookie/nonce values.",
+    "Fetch page 1 with pageSize 10 as the client does. If total exceeds the first result count, the observed client uses page 1 with pageSize 2000. If total later exceeds 2000 or returnedCount differs from total, mark coverage incomplete; do not invent additional interface behavior.",
+    "Validate HTTP status and JSON schema. A 302 to /500, non-JSON response, or fetch failure is a source error, never an empty announcement list. Avoid repeated body/header variants or endpoint guessing.",
+    "Persist changelog id, title, version, publishedAt, exact relevant Markdown text, source URL and retrieval metadata. Deduplicate by id and detect edited content so corrected dates or announcements can be reviewed.",
+    "Use Markdown-aware parsing to locate model sections and linked ZenMux model slugs. Require explicit availability language and a specific model identity. Exclude upstream releases, articles describing existing access, benchmarks, pricing, bug fixes, retirement notices and feature-only announcements.",
+    "Treat the Azure September 10 entry as an unresolved provider-capability announcement. Do not expand 'required image-generation models' into guessed model identifiers.",
+    "Store announcementDate separately from firstAvailableAt. If publication accompanies explicit 'now available' wording, label it as a day-precision availability announcement, not a verified exact first-call timestamp. Explicit effective dates in the body take precedence over article metadata.",
+    "Retain raw publishedAt and explicitly choose a reporting timezone; official date display uses viewer timezone. Do not mix inclusive calendar windows with rolling 168-hour windows.",
+    "Use created/publish_time only to prioritize review until ZenMux explicitly documents their platform-availability semantics. Do not fill business launch-date fields from these candidates automatically.",
+    "Use modest scheduled polling with backoff and cache prior public results. Changes in total/schema/client behavior should raise a maintenance warning rather than silently marking coverage complete."
+  ],
+  "remainingBlockers": [
+    "No accepted specific-model launch announcement in the five fetched changelog entries dated 2026-09-10 through 2026-09-17.",
+    "The September 10 Azure entry contains explicit availability semantics but omits model identifiers.",
+    "No inspected official source defines created or publish_time as first availability on ZenMux.",
+    "Blog body coverage is partial; the inspected GPT-6 Astra guide describes access rather than a first-launch event.",
+    "Changelog API access is resolved, but completeness of model announcement coverage is not established.",
+    "WebSearch failed with: Provider API kind openai-compatible does not encode provider-native WebSearch. Direct official HTTPS and WebFetch succeeded."
+  ],
+  "conclusion": "Official changelog retrieval and request structure are verified. Model-level launch dates remain unverified, with zero accepted records in the requested calendar window. Preserve the five metadata candidates and the unnamed Azure availability announcement as unresolved evidence rather than completed launch dates."
+}

@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "task": "Per-channel official launch-date evidence check, final closeout (read-only)",
+    "checkedAt": "2026-09-17T07:50:45Z",
+    "window": { "from": "2026-09-10", "to": "2026-09-17", "note": "near-7-day window, current date 2026-09-17" },
+    "method": "Official public pages/endpoints only; no browser, no API keys, no business-code changes. WebFetch/HTTP fetch with 20s timeouts. WebSearch tool returned provider error on all attempted queries ('Provider API kind openai-compatible does not encode provider-native WebSearch'), so no search results were obtainable at any point.",
+    "inputs": "Built on launch-evidence-aggregators.json (checkedAt 2026-09-17T06:37:51.595Z) and launch-evidence-other.json (checkedAt 2026-09-17T14:33:35+0800) to avoid re-checking disproven paths: Orca 'as of'/'earlier anonymous availability' wording is not first-listing proof; TokenRouter pricing API has no launch-timestamp fields; upstream vendor release dates are not channel launch evidence.",
+    "coverageLimit": "Per-channel budget of 2-3 effective requests against known official pages was honored; coordinator stop order received at 2026-09-17T07:47Z, so no further API/blog traversal was performed after that point. status 'unverified' means evidence could not be established; it does NOT prove absence of launches beyond the pages actually fetched.",
+    "priorEvidence": {
+      "launch-evidence-other.json": "modelscope-api-inference unverified (docs page renders SPA shell, no dates; live /v1/models requires key, not called); agnes-ai checked-no-record (docs crawled: pricing has no dates, wiki llms.txt index has no changelog page, agnes-3.0-flash 'new generation' with no launch date, only dated text is third-party benchmark date 2026-09-11); sensenova / nvidia-nim / dots-askdiandian not substantively checked.",
+      "launch-evidence-aggregators.json": "Zenmux unverified (changelog API HTTP 500, list-models 'created' = model creation timestamp, not platform availability); HuggingFace Router unverified (no created-to-launch definition; /v1/models 143 models, none in window); TokenRouter unverified in-window (official day-0 GLM 5.3 announcement datePublished 2026-08-28, out of window; pricing endpoint 141 records without launch fields); OrcaRouter verified (stealth/union-alpha-free, 2026-09-17, day precision, official announcement); B.AI unverified (sitemap 91 URLs, no launch changelog; Gemini page = upstream release, excluded; promotions page dates not adopted)."
+    }
+  },
+  "channels": {
+    "HuggingFace Router": {
+      "sourceURL": "https://huggingface.co/changelog",
+      "checkedAt": "2026-09-17T07:48:20Z",
+      "result": "unverified",
+      "coverageLimit": "Changelog first page only (entries 2026-07-16 to 2026-08-12, pagination to page 13 not traversed per stop order). Previously checked: docs/inference-providers/index, /v1/models, changelog.",
+      "quote": "No entries about an \"Inference Providers\" or \"HF Router\" launch appear in this changelog page. The only related mention is in the Aug 12, 26 entry \"Granular Feature Access,\" which references Inference Endpoints as an example of a feature that can be restricted.",
+      "evidence": [],
+      "blocker": "Official changelog first page covers only 2026-07-16 to 2026-08-12 with no Inference Providers launch entry; earlier pages (up to 13) were not traversed within the coverage limit, and WebSearch was unavailable (provider error), so a dated official launch record for HF Router could not be established."
+    },
+    "ModelScope API Inference": {
+      "sourceURL": "https://modelscope.cn/docs/model-service/API-Inference/introduction",
+      "checkedAt": "2026-09-17T14:33:35+0800",
+      "result": "unverified",
+      "coverageLimit": "Docs introduction page only (from prior evidence file). Live /v1/models requires a key and was not called per constraints. No additional fetches after stop order.",
+      "quote": "Page rendered only 'ModelScope 魔搭社区' with no launch dates, no new-model announcements, no changelog links.",
+      "evidence": [],
+      "blocker": "Official docs page is an SPA shell with no dated content; live models endpoint needs an API key; WebSearch unavailable. No official dated launch record obtainable within constraints."
+    },
+    "Agnes": {
+      "sourceURL": "https://wiki.agnes-ai.com/llms.txt",
+      "checkedAt": "2026-09-17T14:33:35+0800",
+      "result": "unverified",
+      "coverageLimit": "Full docs index (26 zh pages) crawled via llms.txt, plus pricing page and agnes-3.0-flash page. Local probe-agnes-site.html also inspected: no blog/news/changelog links present in site shell.",
+      "quote": "Newest-generation model page agnes-3.0-flash states 'new generation' but gives no launch date - only dated text is '截至 2026 年 9 月 11 日' referring to third-party Artificial Analysis benchmark publication, which is NOT a launch date.",
+      "evidence": [],
+      "blocker": "Official docs contain no changelog/announcement/release-notes page at all; pricing page has no dates; no dated launch record exists in official Agnes materials."
+    },
+    "B.AI": {
+      "sourceURL": "https://docs.b.ai/llmservice/promotions-and-pricing-notices/",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "result": "unverified",
+      "coverageLimit": "sitemap.xml (91 URLs), app-and-service-availability page, promotions-and-pricing-notices page, models/gemini-3-8-flash page. /llms.txt returned 403 (blocked only that index). No further requests after stop order.",
+      "quote": "Gemini page says 'released by Google on September 2, 2026': upstream release, explicitly excluded. Promotions page contains September 12/16 dates, but retrieved evidence does not establish model launch on B.AI; pricing promotion dates not adopted.",
+      "evidence": [],
+      "blocker": "No model-launch changelog in official docs sitemap; only dated mentions are upstream release dates (excluded by rule) and pricing-promotion dates (not launch evidence)."
+    },
+    "TokenRouter": {
+      "sourceURL": "https://www.tokenrouter.com/blog/tokenrouter-announces-day-0-availability-of-self-hosted-glm-5-3/",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "result": "unverified",
+      "coverageLimit": "Blog day-0 announcement (JSON-LD dates), /release-notes/ (heading/intro only in fetched HTML), /blog/, pricing API (141 records, no launch-timestamp fields). No further requests after stop order.",
+      "quote": "JSON-LD datePublished=2026-08-28T12:00:00.000Z, dateModified=2026-08-28T15:09:29.735Z; 'TokenRouter is making a self-hosted endpoint for the model available on day 0' and 'GLM 5.3 is available at no cost on TokenRouter for one week from launch, through September 4.'",
+      "evidence": [],
+      "blocker": "One official dated launch announcement exists (z-ai/glm-5.3, 2026-08-28) but is outside the 168h window; /release-notes/ page content did not render in fetched HTML (heading/intro only), so no maintainable release-notes data could be extracted; pricing API has no launch-timestamp fields. In-window: no record."
+    },
+    "OrcaRouter": {
+      "sourceURL": "https://www.orcarouter.ai/blog/union-alpha-leak",
+      "checkedAt": "2026-09-17T06:37:51.595Z",
+      "result": "unverified_launch_date",
+      "availabilityAnnouncementVerified": true,
+      "coverageLimit": "Article body + JSON-LD, /blog, docs llms.txt, pricing API cross-check. No further requests after stop order.",
+      "quote": "As of 17 September 2026 the model is served on OrcaRouter's free tier, announced by our own account at 05:32 UTC",
+      "evidence": [
+        {
+          "model": "stealth/union-alpha-free",
+          "launchedAt": null,
+          "announcementDate": "2026-09-17",
+          "datePrecision": "day",
+          "sourceURL": "https://www.orcarouter.ai/blog/union-alpha-leak",
+          "quote": "As of 17 September 2026 the model is served on OrcaRouter's free tier, announced by our own account at 05:32 UTC",
+          "note": "Day precision only; 05:32 UTC is announcement time, not necessarily first service time. Article mentions earlier anonymous availability, so this is the dated official free-tier availability announcement, not proof of the earliest callable instant. Model id cross-checked in https://api.orcarouter.ai/api/pricing as stealth/union-alpha-free (display_name 'Union Alpha (Free)')."
+        }
+      ],
+      "blocker": "Official article proves availability as of September 17, not first launch on that day; earlier anonymous availability is explicitly mentioned. No accepted launch-date record."
+    }
+  },
+  "conclusion": "No accepted first-launch date in this six-channel follow-up. OrcaRouter has a verified availability announcement, not verified first-launch timing. Other channels remain unverified within the explicitly limited sources checked. Historical inputs and feasibility labels must not override these final classifications; unverified is not proof of absence.",
+  "autoAnnouncementFeasibility": {
+    "OrcaRouter": "Feasible: /blog article body carries explicit dated availability statements and JSON-LD metadata; pricing API carries the model id for cross-check.",
+    "HuggingFace Router": "Blocked: changelog is paginated general platform feed with no per-router-model launch entries on page 1; no machine-readable created-to-launch semantics on router models endpoint.",
+    "ModelScope API Inference": "Blocked: official docs are SPA shell without dates; live models endpoint requires a key.",
+    "Agnes": "Blocked: no changelog/announcement page exists in official docs at all.",
+    "B.AI": "Blocked: no launch changelog; dated mentions are upstream releases or pricing promotions, both excluded by evidence rules.",
+    "TokenRouter": "Partially blocked: historical blog announcements are dated (JSON-LD datePublished) but /release-notes/ content does not render in fetched HTML and pricing API lacks launch timestamps; out-of-window only."
+  }
+}

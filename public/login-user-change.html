@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'none'; object-src 'none'; script-src 'none'; style-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/admin/assets/login.css">
+  <title>修改密码 · Model Gateway</title>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="change-title">
+      <header>
+        <p>MODEL GATEWAY</p>
+        <h1 id="change-title">修改用户密码</h1>
+        <p>输入用户名与当前密码验证身份，随后设置新密码。</p>
+      </header>
+
+      <form id="user-change-form" method="post" action="/admin/login/user/change" accept-charset="utf-8">
+        <input type="hidden" name="next" value="/admin">
+        <label for="username">用户名</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        >
+
+        <label for="current">当前密码</label>
+        <input
+          id="current"
+          name="current"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        >
+
+        <label for="token">新密码</label>
+        <input
+          id="token"
+          name="token"
+          type="password"
+          autocomplete="new-password"
+          autocapitalize="none"
+          spellcheck="false"
+          minlength="12"
+          required
+          aria-describedby="token-help"
+        >
+
+        <label for="confirm">确认新密码</label>
+        <input
+          id="confirm"
+          name="confirm"
+          type="password"
+          autocomplete="new-password"
+          autocapitalize="none"
+          spellcheck="false"
+          minlength="12"
+          required
+        >
+
+        <p id="token-help">新密码至少 12 个字符。修改成功后该账户的所有旧会话立即失效。</p>
+        <button type="submit">验证并更新</button>
+      </form>
+
+      <footer>
+        <p><a href="/admin/login/user">← 返回用户登录</a> · <a href="/admin/login/user/reset">忘记密码？</a></p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{
+  "checkedOn": "2026-09-17",
+  "acceptanceBasis": "Relaxed v2: supplier's own model detail page explicitly labeling a release/publish date, or official announcement with explicit date, is accepted. Crawl timestamps, doc last-updated footers, undefined created fields, and third-party quotes remain rejected.",
+  "method": "WebFetch of public official pages only. No security probing, no key access, no browser, no business code modified. Raw HTML snapshots not saved this round after coordinator stop order; all URLs are live-reproducible.",
+  "dateBasisDefinition": "vendor_detail_page_release_date_label = supplier's own model detail page shows a field/section explicitly labeled 'Release Date' with a date tied to the build.nvidia.com hosted catalog.",
+  "nvidia": {
+    "sourceHost": "build.nvidia.com",
+    "status": "partially_verified",
+    "verified": [
+      {
+        "modelId": "nvidia/nemotron-3-ultra-550b-a55b",
+        "detailPageURL": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b",
+        "date": "2026-06-04",
+        "datePrecision": "day",
+        "dateBasis": "vendor_detail_page_release_date_label",
+        "labelSeen": "Release Date",
+        "rawText": [
+          "Specs table row labeled 'Release Date': \"June 4, 2026\"",
+          "Dedicated 'Release Date' section: \"Build.NVIDIA.com - 06/04/2026\" and \"Hugging Face - 06/04/2026\"",
+          "Also present: metadata \"updated: 2026-06-04T11:22:41.002Z\" (NOT used as basis); Model Dates training-data line \"December 2025 - April 2026\" (NOT a launch date)"
+        ],
+        "matchesConfigReleasedAt": true,
+        "configReleasedAt": "2026-06-04"
+      },
+      {
+        "modelId": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "detailPageURL": "https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "date": "2026-04-28",
+        "datePrecision": "day",
+        "dateBasis": "vendor_detail_page_release_date_label",
+        "labelSeen": "Release Date:",
+        "rawText": [
+          "Heading 'Release Date:' lists \"04/28/2026\" for Build.Nvidia.com, Hugging Face (BF16/FP8/NVFP4 weights), and NGC"
+        ],
+        "matchesConfigReleasedAt": "config has no releasedAt for this ID; date is new evidence"
+      },
+      {
+        "modelId": "meta/muse-glimmer-30b",
+        "detailPageURL": "https://build.nvidia.com/nvidia/muse-glimmer-30b",
+        "date": "2026-08-10",
+        "datePrecision": "day",
+        "dateBasis": "vendor_detail_page_release_date_label",
+        "labelSeen": "Release Date:",
+        "rawText": [
+          "\"Release Date:\" section: \"Build.NVIDIA.com: 08/10/2026 via link\", \"Huggingface: 08/10/2026 via link\""
+        ],
+        "matchesConfigReleasedAt": false,
+        "discrepancy": "config.json has releasedAt 2026-08-09 for this model; detail page label says 08/10/2026. Flagged for manual reconciliation; nothing overwritten."
+      },
+      {
+        "modelId": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "detailPageURL": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b",
+        "date": "2026-08-11",
+        "datePrecision": "day",
+        "dateBasis": "vendor_detail_page_release_date_label",
+        "labelSeen": "Release Date",
+        "rawText": [
+          "Summary table label 'Release Date' value \"August 11, 2026\"",
+          "Dedicated 'Release Date' section: \"Hugging Face - 08/11/2026\", \"Build.NVIDIA.com - 08/11/2026\""
+        ],
+        "matchesConfigReleasedAt": "config has no releasedAt for this model; date is new evidence"
+      }
+    ],
+    "notVerifiedThisRound": [
+      {
+        "modelId": "nvidia/nemotron-3-super-120b-a12b",
+        "detailPageURL": "https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b",
+        "reason": "WebFetch timed out after 60s; no evidence seen; existing config releasedAt 2026-03-11 remains unverified by this round",
+        "status": "timeout_not_absence"
+      }
+    ],
+    "limitations": [
+      "Only the 5 detail pages above were fetched this round under the stop order; the many other config models lacking releasedAt (e.g. mistralai/mistral-nemotron, nvidia/ising-calibration-1.5-31b, google/diffusiongemma-26b-a4b-it, nvidia/nemotron-parse, etc.) were not checked.",
+      "Confirmed evidence was seen via WebFetch extraction of live pages; no local raw-HTML snapshot was saved (stop order). Dates use MM/DD/YYYY on-page and were normalized to ISO by me.",
+      "'Release Date' section on these pages lists dates per distribution channel (Build.NVIDIA.com / Hugging Face / NGC); the Build.NVIDIA.com entry is the hosted-catalog date and satisfies the relaxed supplier-detail-page criterion."
+    ]
+  },
+  "sensenova": {
+    "status": "unverified_this_round",
+    "checked": [
+      {
+        "url": "https://console.sensecore.cn/help/docs/model-as-a-service/n/models/release-notes",
+        "result": "fetched but content empty (only horizontal rules); no dated release entries extracted. Not proof of absence; path was plausible doc location, not a guess-404."
+      },
+      {
+        "url": "https://www.sensenova.cn/",
+        "result": "navigation has no news/announcement link; only /models, /token-plan, platform docs, console, sensetime.com. /models previously confirmed to carry no dates."
+      }
+    ],
+    "blockers": "sensenova.cn marketing pages carry no dates; platform.sensenova.cn docs is a Next.js shell that did not render content without JS; previously guessed changelog paths 404'd. A rendered docs page or an official announcement page (e.g. SenseTime newsroom with correct path) is still needed."
+  },
+  "dots": {
+    "status": "unverified_this_round",
+    "note": "Not re-probed this round (previous round: askdiandian is an SPA shell; keyless catalog note3-prev-api.askdiandian.com/v1/models lists only dots3-note-prev with no date fields). Config holds releasedAt 2026-08-17 for dots3-note-prev with no verifiable supplier source; docs.from=zenmux (aggregator, not acceptable as basis).",
+    "blockers": "No public dated announcement found on askdiandian web endpoints so far; site is SPA-rendered, content not reachable via plain fetch."
+  },
+  "requestBudget": { "used": 7, "limit": 10 },
+  "conclusion": "NVIDIA: 4 models verified against build.nvidia.com detail-page 'Release Date' labels (2 new dates, 1 match, 1 discrepancy flagged, 1 timeout). SenseNova and dots remain unverified; blockers are JS-rendered docs/SPA and absence of a located dated announcement."
+}

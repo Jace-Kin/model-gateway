@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 2,
+  "assessmentDate": "2026-09-17",
+  "scope": ["huggingface", "modelscope", "agnes"],
+  "datePolicy": {
+    "target": "供应商自己公布的模型发布日期，不要求证明首次平台上架",
+    "allowedSources": ["该供应商自己的模型详情页明确发布日期标签", "该供应商官方API且日期字段语义有依据", "该供应商官方模型发布公告"],
+    "excluded": ["未确证语义的created", "上传仓库createdAt", "lastModified", "抓取时间", "benchmark日期", "从模型ID推算日期"],
+    "unresolvedMeans": "本次已有证据不足，不表示日期或公告不存在"
+  },
+  "execution": {
+    "networkRequestsThisRun": 0,
+    "liveResponsesFetchedThisRun": false,
+    "stopReason": "协调者通知已过5分钟预算，停止扩展并收尾",
+    "method": "仅整理已有本地证据；未运行网络验证脚本、未使用浏览器、未修改业务代码",
+    "limitations": [
+      "本轮没有验证官方详情页时间label，也没有取得新的供应商公告原文。",
+      "模型ID来自本地配置提取结果，不等于本轮官方API重新确认。",
+      "历史文件中的研究者摘要不是供应商原文，以下分别标记。",
+      "旧报告要求证明首次上架，不能直接据此认定新口径下没有发布日期。",
+      "此前读取了包含配置数据的config.json以提取模型ID，不应声称完全未读取含密钥文件；未输出密钥或在请求中使用密钥。"
+    ]
+  },
+  "inputs": [
+    "H:/08_AI Agent/website/model-gateway/launch-evidence-other.json",
+    "H:/08_AI Agent/website/model-gateway/launch-evidence-remaining-final.json",
+    "H:/08_AI Agent/website/model-gateway/launch-live-verification.json",
+    "H:/08_AI Agent/website/model-gateway/launch-evidence-followup.json",
+    "H:/08_AI Agent/website/model-gateway/launch-coverage-final.md"
+  ],
+  "acceptedRecords": [],
+  "acceptedRecordCount": 0,
+  "channels": [
+    {
+      "provider": "huggingface",
+      "status": "unresolved",
+      "integrableDateField": null,
+      "configuredModelCount": 143,
+      "modelIdProvenance": "本轮本地配置提取，非本轮官方API响应",
+      "modelIdExamples": ["zai-org/GLM-5.3-Flash", "zai-org/GLM-5.3", "Qwen/Qwen3.8-27B", "deepseek-ai/DeepSeek-V4.1-Flash"],
+      "sources": [
+        {
+          "url": "https://router.huggingface.co/v1/models",
+          "sourceType": "official_api",
+          "checkedThisRun": false,
+          "supplierQuote": null,
+          "localEvidencePath": "H:/08_AI Agent/website/model-gateway/launch-evidence-remaining-final.json",
+          "localEvidencePointer": "/meta/priorEvidence/launch-evidence-aggregators.json",
+          "historicalAssessment": "HuggingFace Router unverified (no created-to-launch definition; /v1/models 143 models, none in window)",
+          "candidateDateField": "$.data[*].created",
+          "candidateDateFieldStatus": "历史记录提及created，未确证供应商模型发布日期语义，本轮未重新检查响应",
+          "idSelectorRecommendation": "$.data[*].id；实施前验证实际响应结构"
+        },
+        {
+          "url": "https://huggingface.co/changelog",
+          "sourceType": "official_changelog",
+          "checkedThisRun": false,
+          "supplierQuote": null,
+          "historicalCoverage": "旧文件记录仅首屏2026-07-16至2026-08-12；未遍历分页。旧研究摘要不是公告原文。"
+        },
+        {
+          "url": "https://huggingface.co/docs/inference-providers/index",
+          "sourceType": "official_docs",
+          "checkedThisRun": false,
+          "supplierQuote": null
+        }
+      ],
+      "blocker": "已有材料没有将Router目录日期字段绑定到供应商公布发布日期的明确定义，也没有可引用的逐模型发布公告。",
+      "integrationRecommendation": "保持日期未知；后续仅在获得官方详情页明确发布时间label或官方发布公告时，按精确Router模型ID匹配。不能将Hub仓库createdAt/lastModified直接用于Router发布日期。"
+    },
+    {
+      "provider": "modelscope",
+      "status": "unresolved",
+      "integrableDateField": null,
+      "configuredModelCount": 35,
+      "modelIdProvenance": "本轮本地配置提取；下列候选另有历史API证据",
+      "modelIdExamples": ["deepseek-ai/DeepSeek-V4-Flash-0731", "deepseek-ai/DeepSeek-V4.1-Flash", "ZhipuAI/GLM-5.2", "nex-agi/Nex-N2.5-Pro"],
+      "sources": [
+        {
+          "url": "https://api-inference.modelscope.cn/v1/models",
+          "sourceType": "official_api",
+          "checkedThisRun": false,
+          "access": "用户明确指出可匿名访问；旧文件必须key的结论不采用",
+          "supplierQuote": null,
+          "candidateDateField": "$.data[*].created",
+          "candidateDateFieldStatus": "存在日期候选的历史提取证据，但created原始值及官方语义未在本轮确证",
+          "idSelectorRecommendation": "$.data[*].id；实施前验证实际响应结构"
+        },
+        {
+          "url": "https://modelscope.cn/docs/model-service/API-Inference/introduction",
+          "sourceType": "official_docs",
+          "checkedThisRun": false,
+          "supplierQuote": "ModelScope 魔搭社区",
+          "quoteProvenance": "launch-evidence-other.json记录的历史页面文本，非本轮获取",
+          "historicalCoverage": "历史普通请求仅得到SPA壳；不能据此推断所有模型详情或公告都没有日期"
+        }
+      ],
+      "dateCandidates": [
+        {
+          "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "sourceURL": "https://api-inference.modelscope.cn/v1/models",
+          "candidateDate": "2026-09-14T11:44:52.000Z",
+          "candidateField": "createdAt",
+          "fieldProvenance": "历史验证文件的规范化输出字段，并非声称API原始字段叫createdAt",
+          "rawApiValue": null,
+          "supplierPublishedDate": null,
+          "accepted": false,
+          "reason": "没有明确供应商发布日期语义，不能采用为发布日",
+          "localEvidencePath": "H:/08_AI Agent/website/model-gateway/launch-live-verification.json",
+          "localEvidencePointer": "/sameModelOtherChannels/1",
+          "localEvidenceVerbatim": {
+            "provider": "modelscope",
+            "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+            "launchedAt": null,
+            "createdAt": "2026-09-14T11:44:52.000Z",
+            "sourceURL": "https://api-inference.modelscope.cn/v1/models"
+          }
+        }
+      ],
+      "blocker": "不是目录鉴权问题，而是created与供应商模型发布日期的语义映射未确证；没有取得明确发布日期label或公告。",
+      "integrationRecommendation": "可匿名读取目录用于准确ID匹配，但created只能保留为未验证元数据，不启用dateVerified。需要供应商详情页发布日期标签或官方字段定义后再接入。DeepSeek-V4-Flash-0731的0731不是日期证据。"
+    },
+    {
+      "provider": "agnes",
+      "status": "unresolved",
+      "integrableDateField": null,
+      "configuredModelCount": 12,
+      "modelIdProvenance": "本轮本地配置提取，非本轮官方API响应",
+      "configuredModelIds": ["agnes-2.5-flash", "agnes-image-2.1-flash", "agnes-video-v2.0", "agnes-image-2.5-flash", "agnes-2.0-flash", "agnes-image-2.0-flash", "agnes-video-2.5-flash", "agnes-3.0-flash", "agnes-2.5-pro-alpha", "agnes-video-2.5", "agnes-2.5-pro", "agnes-2.5-pro-beta"],
+      "sources": [
+        {
+          "url": "https://wiki.agnes-ai.com/llms.txt",
+          "sourceType": "official_docs_index",
+          "checkedThisRun": false,
+          "supplierQuote": null,
+          "historicalCoverage": "旧证据记录索引26个中文页面；未取得可用日期。不能推断所有官方材料没有公告。"
+        },
+        {
+          "url": "https://agnes-ai.com/zh-Hans/docs/pricing",
+          "sourceType": "official_pricing_page",
+          "checkedThisRun": false,
+          "supplierQuote": null,
+          "historicalCoverage": "旧证据记录该页面未见日期或上新标签"
+        }
+      ],
+      "rejectedDateCandidates": [
+        {
+          "modelId": "agnes-3.0-flash",
+          "date": "2026-09-11",
+          "supplierPublishedDate": null,
+          "supplierQuote": "截至 2026 年 9 月 11 日",
+          "quoteProvenance": "launch-evidence-other.json /channels/2/reason所存历史片段，非本轮直接取文",
+          "sourceURL": null,
+          "sourceURLNote": "历史文件只写agnes-3.0-flash页经llms.txt定位，未保存完整详情URL；不猜造路径",
+          "indexURL": "https://wiki.agnes-ai.com/llms.txt",
+          "accepted": false,
+          "reason": "第三方Artificial Analysis benchmark截止日期，不是模型发布日"
+        }
+      ],
+      "blocker": "已有资料没有可自动读取的供应商发布日期字段或带精确模型ID的发布日期公告，且模型详情完整URL未保存在已读历史材料中。",
+      "integrationRecommendation": "通过官方索引已有链接定位详情或公告，取得明确发布日和精确API ID后再建立解析器；未取得前保持null，禁止benchmark日期补位。"
+    }
+  ],
+  "integrationContractRecommendation": {
+    "requiredFields": ["provider", "modelId", "supplierPublishedDate", "datePrecision", "sourceURL", "supplierQuote", "dateLabelOrField", "idEvidence"],
+    "acceptance": "来源属于该供应商；日期标签或发布公告语义明确；ID精确匹配。无需证明首次上架。",
+    "unknownDate": null,
+    "failClosed": true,
+    "keepAuditTimeSeparate": true,
+    "businessCodeChanged": false
+  },
+  "summary": "三个渠道均无已验证可接入日期字段或已接受发布日期记录。有精确本地模型ID；ModelScope有一条历史日期候选，但语义未确证。不是逐模型实时API核验结果，也不表示供应商未公布日期。"
+}
