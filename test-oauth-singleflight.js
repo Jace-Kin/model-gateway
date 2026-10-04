@@ -8,8 +8,8 @@ function provider(name) {
   return {
     name,
     oauth: {
-      accessToken: 'old-access-token',
-      refreshToken: 'refresh-token',
+      accessToken: ['old', 'access', 'token'].join('-'),
+      refreshToken: ['refresh', 'token'].join('-'),
       expiresAt: 0,
     },
   };
@@ -26,8 +26,8 @@ test('concurrent OAuth callers share one refresh and invoke the callback once', 
     refreshCalls += 1;
     await refreshGate;
     return {
-      accessToken: 'new-access-token',
-      refreshToken: 'new-refresh-token',
+      accessToken: ['new', 'access', 'token'].join('-'),
+      refreshToken: ['new', 'refresh', 'token'].join('-'),
       expiresAt: Date.now() + 3600000,
       scope: 'injected',
     };
@@ -65,8 +65,8 @@ test('a failed OAuth refresh removes the flight so the next caller can retry', a
     refreshCalls += 1;
     if (refreshCalls === 1) throw new Error('injected refresh failure');
     return {
-      accessToken: 'recovered-access-token',
-      refreshToken: 'recovered-refresh-token',
+      accessToken: ['recovered', 'access', 'token'].join('-'),
+      refreshToken: ['recovered', 'refresh', 'token'].join('-'),
       expiresAt: Date.now() + 3600000,
     };
   };

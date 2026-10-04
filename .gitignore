@@ -9,6 +9,9 @@ metrics.json
 *.log
 gateway.out
 server.out
+# 运行时状态（watchdog 每次启动都在变，不入库）
+gateway.watchdog.status.json
+gateway.watchdog.log
 archives/
 backups/
 .rollback/

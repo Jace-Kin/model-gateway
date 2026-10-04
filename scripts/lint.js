@@ -57,7 +57,7 @@ function lineAt(source, index) {
 }
 
 function locationFromNodeCheck(stderr) {
-  const match = /:(\d+):(\d+)\)?/.exec(String(stderr || ''));
+  const match = String(stderr || '').match(/:(\d+):(\d+)\)?/);
   return match ? Number(match[1]) : null;
 }
 

@@ -9,7 +9,8 @@ const ROOT = __dirname;
 const CHILD_FLAG = 'MODEL_GATEWAY_OFFLINE_TEST_CHILD';
 const GROUP_FILE = path.join(ROOT, 'tests', 'test-groups.json');
 const SAFE_LOOPBACK_TESTS = new Set(['test-server-integration.js', 'test-stream-lifecycle.js']);
-const CONTROLLED_PROCESS_TESTS = new Set(['test-windows-acl.js']);
+// 含进程边界调用（child_process 或扫描正则的 exec 形态）的测试：显式登记以便审计
+const CONTROLLED_PROCESS_TESTS = new Set(['test-windows-acl.js', 'test-regex-equivalence.js']);
 
 function temporaryDirectory(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'model-gateway-gates-'));
