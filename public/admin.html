@@ -201,7 +201,7 @@
     <div class="page" id="page-models">
       <div class="card">
         <div class="card-title">模型库<span class="note">全部供应商模型 · 供 ZCode 等客户端手动配置</span>
-          <span class="tail"><span class="mono faint" id="cat_count"></span><button type="button" class="ghost sm" data-action="sync-all-models" title="刷新全部供应商模型清单 + 补足价格/上下文/发布日期/能力分">同步模型</button></span>
+          <span class="tail"><span class="mono faint" id="cat_count"></span><span class="mono faint" id="cat_updated" style="margin-left:8px"></span><button type="button" class="ghost sm" data-action="sync-all-models" title="刷新全部供应商模型清单 + 补足价格/上下文/发布日期/能力分">同步模型</button></span>
         </div>
         <div class="muted" style="font-size:12px; margin:-4px 0 12px;">
           模型名经网关<strong>原样透传，不会变化</strong>：请求 <code>model</code> 填下表任意 ID，上游收到同名模型，响应 <code>model</code> 字段返回同一 ID（auto 路由时返回实际命中的模型 ID，响应头 <code>X-Gateway-Model</code> 同步标注）。

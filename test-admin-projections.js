@@ -64,3 +64,64 @@ test('missing incoming models falls back to existing list', () => {
   assert.equal(merged[0].priceSource, 'doc');
   assert.ok(SYNC_OWNED_MODEL_FIELDS.includes('priceSource'));
 });
+
+test('buildCostReport aggregates USD, honors snapshot prices and marks unpriced calls', () => {
+  const { buildCostReport } = require('./lib/server/admin-projections');
+  const allDays = {
+    '2026-09-25': {
+      openrouter: { models: { 'o/a': { calls: 2, tokensIn: 1_000_000, tokensOut: 500_000, usd: 3 } } },
+      vendor: { models: { x: { calls: 1, tokensIn: 1_000_000, tokensOut: 1_000_000 }, noentry: { calls: 5, tokensIn: 10, tokensOut: 10 } } },
+      sub: { models: { 's/paid': { calls: 1, tokensIn: 1_000_000, tokensOut: 0 } } },
+    },
+  };
+  const cfg = {
+    providers: [
+      { name: 'openrouter', models: [{ id: 'a' }], tier: 'paid' },
+      { name: 'vendor', models: [{ id: 'x', priceIn: 2, priceOut: 4 }], tier: 'paid' },
+      { name: 'sub', models: [{ id: 'paid' }], tier: 'subscription' },
+    ],
+  };
+  const modelIndex = { byQualified: new Map() };
+  for (const p of cfg.providers) for (const m of p.models) {
+    modelIndex.byQualified.set(p.name + '/' + m.id, { model: m, free: m.id === 'free' });
+  }
+  const calcCostUsd = (entry, tin, tout) => (tin / 1e6) * entry.model.priceIn + (tout / 1e6) * entry.model.priceOut;
+  const report = buildCostReport(allDays, cfg, modelIndex, calcCostUsd);
+  // snapshot usd 优先
+  assert.equal(report.byProvider.openrouter.usd, 3);
+  // entry 命中 → 用 calcCostUsd
+  assert.equal(report.byProvider.vendor.usd, 2 + 4); // 1M in @2 + 1M out @4
+  // 无 entry → 无法计价，计数到 unpriced
+  assert.equal(report.byProvider.vendor.unpriced, 5);
+  // subscription 不计 paid
+  assert.equal(report.totalUsd, 3 + 6);
+  assert.equal(report.paidUsd, 3 + 6); // sub 不计入 paid
+});
+
+test('buildProvidersState projects channels with masks, quotas and daily counters', () => {
+  const { buildProvidersState } = require('./lib/server/admin-projections');
+  const cfg = {
+    providers: [
+      { name: 'openrouter', apiKey: 'sk-test-live-abcdef', type: 'apikey', enabled: true, weight: 2, models: [{ id: 'a', vision: true }] },
+      { name: 'oauth1', type: 'oauth', oauth: { expiresAt: 12345 }, enabled: true, weight: 1, models: [] },
+    ],
+  };
+  const summary = { day: { openrouter: { calls: 7, errors: 1, freeCalls: 2 } } };
+  const out = buildProvidersState(cfg, summary, {
+    maskKey: (k) => 'MASKED:' + k,
+    isFreeModel: (m) => m.id === 'a',
+    getOfficialQuota: () => ({ result: { ok: true }, ts: 5 }),
+    getCooldown: () => 999,
+    getBan: () => ({ blocked: true, reason: 'x' }),
+    now: () => 1000,
+  });
+  assert.equal(out[0].apiKeyMasked, 'MASKED:sk-test-live-abcdef');
+  assert.equal(out[0].models[0].free, true);
+  assert.equal(out[0].officialQuota.ageMs, 995);
+  assert.equal(out[0].cooldownUntil, 999);
+  assert.equal(out[0].ban.reason, 'x');
+  assert.equal(out[0].todayCalls, 7);
+  assert.equal(out[0].todayFreeCalls, 2);
+  assert.equal(out[1].oauthExpiry, 12345);
+  assert.equal(out[1].apiKeyMasked, 'OAuth');
+});

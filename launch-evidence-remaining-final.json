@@ -2,7 +2,11 @@
   "meta": {
     "task": "Per-channel official launch-date evidence check, final closeout (read-only)",
     "checkedAt": "2026-09-17T07:50:45Z",
-    "window": { "from": "2026-09-10", "to": "2026-09-17", "note": "near-7-day window, current date 2026-09-17" },
+    "window": {
+      "from": "2026-09-10",
+      "to": "2026-09-17",
+      "note": "near-7-day window, current date 2026-09-17"
+    },
     "method": "Official public pages/endpoints only; no browser, no API keys, no business-code changes. WebFetch/HTTP fetch with 20s timeouts. WebSearch tool returned provider error on all attempted queries ('Provider API kind openai-compatible does not encode provider-native WebSearch'), so no search results were obtainable at any point.",
     "inputs": "Built on launch-evidence-aggregators.json (checkedAt 2026-09-17T06:37:51.595Z) and launch-evidence-other.json (checkedAt 2026-09-17T14:33:35+0800) to avoid re-checking disproven paths: Orca 'as of'/'earlier anonymous availability' wording is not first-listing proof; TokenRouter pricing API has no launch-timestamp fields; upstream vendor release dates are not channel launch evidence.",
     "coverageLimit": "Per-channel budget of 2-3 effective requests against known official pages was honored; coordinator stop order received at 2026-09-17T07:47Z, so no further API/blog traversal was performed after that point. status 'unverified' means evidence could not be established; it does NOT prove absence of launches beyond the pages actually fetched.",
@@ -76,6 +80,42 @@
         }
       ],
       "blocker": "Official article proves availability as of September 17, not first launch on that day; earlier anonymous availability is explicitly mentioned. No accepted launch-date record."
+    },
+    "Unisound": {
+      "sourceURL": "https://maas-api.unisound.com/",
+      "checkedAt": "2026-10-14T04:15:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked official API platform home (MaaS 管理平台) and corporate site https://www.unisound.com/; no changelog/release-notes page found. API console requires login; deeper model-version history not traversed.",
+      "quote": "Official API platform renders a login/console shell titled “MaaS管理平台 / Admin（按 task_id 查询并展示全字段）”; corporate home page is a marketing SPA with no model launch dates.",
+      "evidence": [],
+      "blocker": "官方渠道无公开 changelog/发布公告页面，模型目录（/v1/models）不含 created/launch 时间字段，无法验证模型首次发布日期。"
+    },
+    "Cavoti": {
+      "sourceURL": "https://cavoti.com/docs",
+      "checkedAt": "2026-10-14T04:15:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked https://cavoti.com/ and https://cavoti.com/docs; site is a Vue SPA (sub2api platform) with no changelog/release-notes route discovered. /v1/models returns IDs only, no created/launch timestamps.",
+      "quote": "Cavoti docs page is a client-side SPA shell; no model launch dates or changelog entries are present in fetched HTML.",
+      "evidence": [],
+      "blocker": "官方站点无公开发布日志，模型目录 API 不含发布时间字段，无法验证模型首次发布日期。"
+    },
+    "Atria": {
+      "sourceURL": "https://atria-asi.ai/",
+      "checkedAt": "2026-10-14T04:15:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked https://atria-asi.ai/ (canonical https://atria-dawn.atominnolab.com/); page is a pure-JS SPA titled “Atria Dawn Preview” with empty server-rendered body, no dates found.",
+      "quote": "Atria official page “Atria Dawn Preview” contains no launch date, changelog, or release notes in server-rendered HTML.",
+      "evidence": [],
+      "blocker": "官方页面为纯前端 SPA，无任何日期文本或发布记录，模型 API 目录仅返回 ID，无法验证模型首次发布日期。"
+    },
+    "AIHubMix": {
+      "sourceURL": "https://docs.aihubmix.com/",
+      "checkedAt": "2026-10-14T04:15:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked https://docs.aihubmix.com/ (Mintlify docs, title “产品介绍 - AIHubMix”) and https://aihubmix.com/; no model launch-date or changelog section discovered in fetched content.",
+      "quote": "AIHubMix docs site is a Mintlify documentation SPA; no per-model launch dates or release changelog were present in fetched pages.",
+      "evidence": [],
+      "blocker": "官方文档无模型发布日期/发布日志，模型目录 API 无 created 时间字段，无法验证模型首次发布日期。"
     }
   },
   "conclusion": "No accepted first-launch date in this six-channel follow-up. OrcaRouter has a verified availability announcement, not verified first-launch timing. Other channels remain unverified within the explicitly limited sources checked. Historical inputs and feasibility labels must not override these final classifications; unverified is not proof of absence.",

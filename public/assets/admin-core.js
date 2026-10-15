@@ -178,6 +178,11 @@ async function api(path, opts = {}) {
   try {
     const response = await fetch(path, { ...fetchOptions, headers, credentials: 'same-origin', signal: controller.signal });
     const data = await parseJsonResponse(response);
+    // 统一错误结构兼容：服务端 admin 错误为 { error: { message } }，这里归一化为字符串，
+    // 既有 `r.error` 直接当字符串用的业务代码无需改动。
+    if (data && typeof data.error === 'object' && data.error && 'message' in data.error) {
+      data.error = data.error.message;
+    }
     if (response.status === 401) {
       clearTimeout(statePollTimer);
       statePollController?.abort();

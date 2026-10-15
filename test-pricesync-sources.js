@@ -99,6 +99,60 @@ test('docs adapters preserve last-known-good when an upstream price field is neg
   assert.equal(models[0].releasedAt, '2026-09-25');
 });
 
+test('applyPrices covers free, promo, discount, std and none result branches', () => {
+  const evidence = () => makePriceEvidence({ source: 'doc', sourceUrl: 'https://docs.example', fetchedAt: '2026-09-25T00:00:00.000Z' });
+  const baseR = () => ({ priceEvidence: evidence(), free: 0, discount: 0, priced: 0, invalidPrices: 0, dated: 0 });
+
+  // free：写 0/0 + promoFree + priceSource=promo
+  const freeModel = [{ id: 'm', priceIn: null, priceOut: null, priceSource: 'no-public-price' }];
+  const freeR = baseR();
+  applyPrices(freeModel, freeR, () => ({ free: true, text: '限时免费' }), freeR.priceEvidence);
+  assert.equal(freeModel[0].priceIn, 0);
+  assert.equal(freeModel[0].priceOut, 0);
+  assert.equal(freeModel[0].priceSource, 'promo');
+  assert.equal(freeModel[0].promoFree, true);
+  assert.equal(freeR.free, 1);
+
+  // promoPrice 带 discount：折后价直写 + 记录折扣
+  const promoModel = [{ id: 'm' }];
+  const promoR = baseR();
+  applyPrices(promoModel, promoR, () => ({ promoPrice: { priceIn: 0.25, priceOut: 1 }, discount: 50, text: '限时折扣' }), promoR.priceEvidence);
+  assert.equal(promoModel[0].priceIn, 0.25);
+  assert.equal(promoModel[0].priceSource, 'promo');
+  assert.equal(promoModel[0].promoDiscount, 50);
+  assert.equal(promoR.discount, 1);
+
+  // discount + std：折扣价 = std 原价 × pct%
+  const discountModel = [{ id: 'm', priceIn: 1, priceOut: 3, priceSource: 'doc' }];
+  const discountR = baseR();
+  applyPrices(discountModel, discountR, () => ({ discount: 50, std: { priceIn: 1, priceOut: 3 }, text: '限时折扣' }), discountR.priceEvidence);
+  assert.equal(discountModel[0].priceIn, 0.5);
+  assert.equal(discountModel[0].priceOut, 1.5);
+  assert.equal(discountModel[0].priceSource, 'promo');
+  assert.equal(discountR.discount, 1);
+
+  // std：价格变化才递增 priced 计数
+  const stdModel = [{ id: 'm', priceIn: 1, priceOut: 3, priceSource: 'doc' }];
+  const stdR = baseR();
+  applyPrices(stdModel, stdR, () => ({ std: { priceIn: 2, priceOut: 4 } }), stdR.priceEvidence);
+  assert.equal(stdModel[0].priceIn, 2);
+  assert.equal(stdModel[0].priceOut, 4);
+  assert.equal(stdR.priced, 1);
+  // 值未变 → 不递增
+  const sameR = baseR();
+  applyPrices(stdModel, sameR, () => ({ std: { priceIn: 2, priceOut: 4 } }), sameR.priceEvidence);
+  assert.equal(sameR.priced, 0);
+
+  // none：保留 last-known-good
+  const noneModel = [{ id: 'm', priceIn: 1, priceOut: 3, priceSource: 'doc', promoText: '保留' }];
+  const noneR = baseR();
+  applyPrices(noneModel, noneR, () => ({ none: true }), noneR.priceEvidence);
+  assert.equal(noneModel[0].priceIn, 1);
+  assert.equal(noneModel[0].priceSource, 'doc');
+  assert.equal(noneModel[0].promoText, '保留');
+  assert.equal(noneR.priced, 0);
+});
+
 test('cross-channel docs.from is metadata-only and cannot write borrowed price or free status', async () => {
   const cfg = {
     providers: [{

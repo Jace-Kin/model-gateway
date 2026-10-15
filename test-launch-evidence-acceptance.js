@@ -10,7 +10,7 @@ const zenmux = read('launch-evidence-zenmux-final.json');
 const remaining = read('launch-evidence-remaining-final.json');
 const other = read('launch-evidence-nim-sensenova-dots.json');
 const live = read('launch-live-verification.json');
-const remainingNames = { huggingface: 'HuggingFace Router', modelscope: 'ModelScope API Inference', agnes: 'Agnes', bai: 'B.AI', tokenrouter: 'TokenRouter', orcarouter: 'OrcaRouter' };
+const remainingNames = { huggingface: 'HuggingFace Router', modelscope: 'ModelScope API Inference', agnes: 'Agnes', bai: 'B.AI', tokenrouter: 'TokenRouter', orcarouter: 'OrcaRouter', unisound: 'Unisound', cavoti: 'Cavoti', atria: 'Atria', aihubmix: 'AIHubMix' };
 const otherNames = { nvidia: 'nvidia-nim', sensenova: 'sensenova', dots: 'dots-askdiandian' };
 const nativeNames = { google: 'gemini', bailian: 'bailian', zai: 'zai', bigmodel: 'bigmodel', siliconflow: 'siliconflow' };
 const url = value => {

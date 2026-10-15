@@ -300,7 +300,7 @@ test('admin token rotate rejects weak values, requires auth and re-issues the se
       body: JSON.stringify({ newAdminToken: weak }),
     });
     assert.equal(response.status, 400, `弱口令应被拒: ${weak}`);
-    assert.match((await response.json()).error, /强度不足/);
+    assert.match((await response.json()).error.message, /强度不足/);
   }
 
   // 与当前值相同
@@ -828,14 +828,14 @@ test('read-only users cannot export secrets, forced password change gates consol
   // 明文导出：拒绝。GET + 查询参数不会被"写操作闸门"拦住，必须显式校验角色
   const secrets = await fetch(`${base}/admin/api/config?includeSecrets=true`, { headers: { cookie: roCookie } });
   assert.equal(secrets.status, 403, '只读用户导出明文凭据必须被拒');
-  assert.match((await secrets.json()).error, /仅限管理员/);
+  assert.match((await secrets.json()).error.message, /仅限管理员/);
   assert.equal((await fetch(`${base}/admin/api/config?includeSecrets=true`, { headers: { 'x-admin-token': ADMIN_TOKEN } })).status, 200, '管理员应仍可导出');
 
   // 修 5：会话被撤销后给出原因
   assert.equal((await adminJson('/admin/api/users/update', { id: userId, patch: { enabled: false } })).status, 200);
   const afterDisable = await fetch(`${base}/admin/api/me`, { headers: { cookie: roCookie } });
   assert.equal(afterDisable.status, 401, '禁用后会话应立即失效');
-  const reason = (await afterDisable.json()).error;
+  const reason = (await afterDisable.json()).error.message;
   assert.match(reason, /禁用/, '401 应说明会话被撤销的原因');
   const loginHtml = await (await fetch(`${base}/admin/login?reason=${encodeURIComponent(reason)}`, { redirect: 'manual' })).text();
   assert.match(loginHtml, /上次会话已结束/, '登录页应展示会话结束原因');

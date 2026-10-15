@@ -48,6 +48,29 @@ async function loadCatalog() {
   CATALOG = Array.isArray(r.items) ? r.items : [];
   $('#cat_count').textContent = `共 ${r.total || 0} 个模型`;
   if (r.dateAudit) $('#cat_count').title = `已核实 ${r.dateAudit.verified} · 用户指定 ${r.dateAudit.userSpecified} · 未核实 ${r.dateAudit.unknown} · 无日期 ${r.dateAudit.noDate} · 已隔离历史值 ${r.dateAudit.legacyIsolated}`;
+  // 动态更新状态：显示上次加载时间，并记录本次加载的模型快照用于变化提示
+  const now = new Date();
+  const upd = $('#cat_updated');
+  if (upd) {
+    const t = now.toLocaleTimeString('zh-CN', { hour12: false });
+    const added = CATALOG.filter(m => m.isNew).length;
+    upd.textContent = `· 自动更新 ${t}` + (added ? ` · 近 7 天新增 ${added}` : '');
+  }
+  if (window.__lastCatalogSnapshot) {
+    const prev = new Map(window.__lastCatalogSnapshot.map(m => [m.qualified, m]));
+    const current = new Map(CATALOG.map(m => [m.qualified, m]));
+    const newIds = [...current.keys()].filter(k => !prev.has(k));
+    const removed = [...prev.keys()].filter(k => !current.has(k));
+    const changed = [];
+    for (const [k, m] of current) {
+      const p = prev.get(k);
+      if (p && (p.priceIn !== m.priceIn || p.priceOut !== m.priceOut || p.releasedAt !== m.releasedAt)) changed.push(k);
+    }
+    if (newIds.length || removed.length || changed.length) {
+      toast(`模型动态更新：新增 ${newIds.length} · 下线 ${removed.length} · 价格/日期变化 ${changed.length}`, true);
+    }
+  }
+  window.__lastCatalogSnapshot = CATALOG.map(m => ({ ...m }));
   const provs = [...new Set(CATALOG.map((model) => model.provider))];
   $('#cat_prov').innerHTML = '<option value="">全部供应商</option>' + provs.map((provider) => `<option value="${esc(provider)}">${esc(provider)}</option>`).join('');
   reconcileCatalogFilters(previousFilters);
@@ -57,6 +80,12 @@ async function loadCatalog() {
   if (typeof VC_CHAINS === 'object' && Object.keys(VC_CHAINS).length) renderVisualChains();
   if (typeof VC_ALIASES !== 'undefined' && document.querySelector('#vc_aliases')) renderVisualAliases();
 }
+// 模型库动态更新：每 5 分钟自动刷新一次目录（仅当已加载过且无弹窗输入时）
+setInterval(() => {
+  if (typeof CATALOG !== 'undefined' && CATALOG.length && document.getElementById('page-models')?.classList.contains('active')) {
+    loadCatalog().catch(() => {});
+  }
+}, 5 * 60 * 1000);
 function catalogReleaseTime(value) {
   const ts = value ? Date.parse(value) : NaN;
   return Number.isFinite(ts) ? ts : -Infinity;
@@ -102,7 +131,7 @@ function renderCatalog() {
     (!q || m.id.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q)) &&
     (!prov || m.provider === prov) &&
     (!type || m.type === type) &&
-    (!freeOnly || m.free) &&
+    (!freeOnly || m.free || m.freeTier) &&
     (!visionOnly || m.vision) &&
     (!recentOnly || recentSet.has(m.qualified)))
     .slice().sort(compareCatalogRelease);
@@ -141,13 +170,15 @@ function renderCatalog() {
       : m.promoFree ? '<span class="ok mono">0/0</span>'
       : (m.priceIn != null || m.priceOut != null)
       ? `<span class="mono">${m.priceIn ?? '—'}/${m.priceOut ?? '—'} ${srcBadge}</span>`
+      : m.priceNote ? `<span class="faint" style="max-width:220px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(m.priceNote)}">${srcBadge} ${esc(m.priceNote)}</span>`
       : srcBadge ? `<span class="faint">${srcBadge} 无公开价</span>` : '<span class="faint">—</span>';
     const relDate = renderDateCell(m);
     const rawReleaseUrl = String(m.releasedAtURL || '');
     const releaseUrl = /^https?:\/\//i.test(rawReleaseUrl) ? rawReleaseUrl : '';
     const newBadge = recentSet.has(m.qualified) ? '<span class="ok" style="font-weight:700; margin-left:6px" title="近 7 天已核实上架（与看板最近上架同源）">NEW</span>' : '';
+    const staleBadge = m.staleSince ? ` <span class="warn" style="font-weight:700" title="上游目录已连续 ${m.missingSyncs} 次缺失该模型，可能已下线（默认不自动删除，可手动清理）">下线预警</span>` : '';
     return `<tr>
-      <td class="mono">${esc(m.id)}${ambiguous ? ' <span class="warn" title="同名模型存在于多个供应商，裸 ID 归属第一个启用的供应商，建议用限定写法">⚠</span>' : ''}${newBadge}${copyBtn(m.id)}</td>
+      <td class="mono">${esc(m.id)}${ambiguous ? ' <span class="warn" title="同名模型存在于多个供应商，裸 ID 归属第一个启用的供应商，建议用限定写法">⚠</span>' : ''}${newBadge}${staleBadge}${copyBtn(m.id)}</td></tool_param>
       <td class="mono faint">${esc(m.qualified)}${copyBtn(m.qualified)}</td>
       <td>${esc(m.displayName)}</td>
       <td>${relDate}</td>
@@ -155,7 +186,7 @@ function renderCatalog() {
         ? `${dateStatusBadge(m)}<div class="faint" style="font-size:11px;margin-top:2px">${releaseUrl ? `<a class="faint" href="${esc(releaseUrl)}" target="_blank" rel="noopener noreferrer">${esc(dateSourceLabel(m))}</a>` : `<span class="faint">${esc(dateSourceLabel(m))}</span>`}</div>`
         : `<span class="faint">未核实</span>${m.unverifiedReleasedAt ? `<div class="faint" style="font-size:11px;margin-top:2px">历史值 ${esc(m.unverifiedReleasedAt)} 已隔离</div>` : ''}`}</td>
       <td class="mono faint">${esc(m.type)}</td>
-      <td>${m.free ? '<span class="ok">✓</span>' : promoBadge || '—'}</td>
+      <td>${m.promoFree ? promoBadge : (m.free ? '<span class="ok">✓</span>' : promoBadge || '—')}</td>
       <td>${m.vision ? '<span class="ok">✓</span>' : '—'}</td>
       <td class="mono">${m.context ? fmtTokens(m.context) : '—'}</td>
       <td class="mono">${m.output ? fmtTokens(m.output) : '—'}</td>

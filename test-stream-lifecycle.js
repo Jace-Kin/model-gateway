@@ -172,5 +172,6 @@ test('readErrorDetail enforces a local fake response byte limit after callUpstre
 test('non-streaming success responses remain guarded by the configured byte ceiling', () => {
   const source = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
   assert.match(source, /const maxResponseBytes = cfg\.gateway\.maxResponseBytes/);
-  assert.match(source, /if \(responseBytes > maxResponseBytes\) throw new Error/);
+  // 超限时销毁上游流，避免 keepAlive socket 带着未读数据滞留
+  assert.match(source, /if \(responseBytes > maxResponseBytes\) \{\s*upstream\.destroy\(\);/);
 });

@@ -22,15 +22,45 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const PACKAGE_VERSION = require('./package.json').version;
+
+// 价格快照新鲜度（工作台过期提示）。三个 JSON 文件只在文件 mtime 变化时重读，
+// 避免 /admin/api/state 每次轮询都做同步磁盘 IO + JSON.parse。
+const PRICING_SNAPSHOT_FILES = [
+  ['bigmodel', 'lib/bigmodel-pricing.json'],
+  ['bailian', 'lib/bailian-pricing.json'],
+  ['agnes', 'lib/agnes-pricing.json'],
+];
+// catalog 投影的短 TTL 缓存：2600+ 模型每次投影约 280ms，避免高频请求重复 CPU。
+const CATALOG_CACHE_TTL_MS = 5000;
+const catalogProjectionCache = { at: 0, data: null };
+const pricingSnapshotCache = new Map(); // chan -> { mtimeMs, value }
+function pricingSnapshotAge() {
+  const out = {};
+  const now = Date.now();
+  for (const [chan, file] of PRICING_SNAPSHOT_FILES) {
+    const full = path.join(__dirname, file);
+    try {
+      const st = fs.statSync(full);
+      const cached = pricingSnapshotCache.get(chan);
+      if (cached && cached.mtimeMs === st.mtimeMs) { out[chan] = cached.value; continue; }
+      const j = JSON.parse(fs.readFileSync(full, 'utf8'));
+      const value = j.fetchedAt ? Math.floor((now - Date.parse(j.fetchedAt)) / 86400000) : null;
+      pricingSnapshotCache.set(chan, { mtimeMs: st.mtimeMs, value });
+      out[chan] = value;
+    } catch (_) { out[chan] = null; }
+  }
+  return out;
+}
 const { pipeline } = require('stream');
 
-const { loadConfig, saveConfig, mergeConfigSave, buildModelIndex, isFreeModel, generateApiKey, generateAdminToken, hasWeakCredentials, DEFAULT_GATEWAY, CONFIG_PATH } = require('./lib/config');
+const { loadConfig, saveConfig, mergeConfigSave, buildModelIndex, isFreeModel, generateApiKey, generateAdminToken, hasWeakCredentials, getConfigLastWrittenHash, CONFIG_PATH } = require('./lib/config');
 const { findWeakCredentials } = require('./lib/config-schema');
 const quota = require('./lib/quota');
 const tokensLib = require('./lib/tokens');
 const { detectTaskType, detectDifficulty, extractText, isVisionRequest, buildChain, weightedShuffle, buildEmbeddingChain } = require('./lib/router');
 const { modelTierSmart, reorderGroupByCapability } = require('./lib/modelbench');
-const { callUpstream, readErrorDetail, extractUsage, estimateTokens, tapSSEUsage, fetchModels, ensureIncludeUsage, normalizeUsage } = require('./lib/upstream');
+const { callUpstream, readErrorDetail, extractUsage, estimateTokens, tapSSEUsage, fetchModels, ensureIncludeUsage } = require('./lib/upstream');
 const { createOtelExporter } = require('./lib/telemetry');
 const usageLib = require('./lib/usage');
 const metrics = require('./lib/metrics');
@@ -100,8 +130,8 @@ const { buildCatalog } = require('./lib/server/catalog');
 const { calcCostResult, calcCostUsd } = require('./lib/server/cost');
 const { createReplayStore } = require('./lib/server/replay-store');
 const { createResponseCache } = require('./lib/server/response-cache');
-const { json, readBody: readRequestBody, maskKey, safeEqual, isLocal } = require('./lib/server/http');
-const { adminTokenFingerprint, listTokensForAdmin: projectTokensForAdmin, buildStats, mergeProviderModels } = require('./lib/server/admin-projections');
+const { json, readBody: readRequestBody, readJsonBody, maskKey, safeEqual, isLocal } = require('./lib/server/http');
+const { adminTokenFingerprint, listTokensForAdmin: projectTokensForAdmin, buildStats, mergeProviderModels, buildCostReport, buildProvidersState } = require('./lib/server/admin-projections');
 const { providerSemaphores } = require('./lib/concurrency');
 const { ReservationCursor, globalSemaphore, providerLimiter } = require('./lib/concurrency');
 const { planModelSync } = require('./lib/modelsync');
@@ -185,7 +215,8 @@ const listTokensForAdmin = () => projectTokensForAdmin(cfg.tokens, (id) => quota
 configCacheReady = true;
 function persistConfig() {
   trackedAtomicWrite('config', () => saveConfig(cfg));
-  lastConfigHash = crypto.createHash('sha256').update(fs.readFileSync(CONFIG_PATH)).digest('hex');
+  // save 内部已读回文件，直接复用其哈希，避免再次同步读盘
+  lastConfigHash = getConfigLastWrittenHash();
   if (configCacheReady) invalidateConfigCache();
 }
 function invalidateConfigCache() {
@@ -266,6 +297,11 @@ function oauthRuntimeSnapshot() {
     };
   });
 }
+// 供应商额度统计的 IANA 时区：优先 provider.quotaTimeZone，Google 默认太平洋时区，其余 UTC。
+function providerQuotaTimeZone(provider, name = provider?.name) {
+  return provider?.quotaTimeZone || (name === 'google' ? 'America/Los_Angeles' : 'UTC');
+}
+
 function providerHasCredentials(p) {
   const hasKey = !!(p.apiKey || (Array.isArray(p.keys) && p.keys.length));
   const hasOauth = p.type === 'oauth' && !!(p.oauth && (p.oauth.accessToken || p.oauth.refreshToken));
@@ -622,7 +658,7 @@ async function runChain(chain, payload, ctx, res) {
     }
     // 2.7) token 维度限频（TPM/TPD）：渠道配 tpmLimit/tpdLimit 时启用，按模型独立计数
     if (entry.provider.tpmLimit || entry.provider.tpdLimit) {
-      const ts = metrics.getTokenStat(pname, entry.model.id, Date.now(), entry.provider.quotaTimeZone || (pname === 'google' ? 'America/Los_Angeles' : 'UTC'));
+      const ts = metrics.getTokenStat(pname, entry.model.id, Date.now(), providerQuotaTimeZone(entry.provider, pname));
       if (entry.provider.tpmLimit && ts.tokensCurrentMinute >= entry.provider.tpmLimit) {
         log(`  ⏸ #${i + 1} ${entry.qualifiedId} TPM 达限（当前分钟 ${ts.tokensCurrentMinute}/${entry.provider.tpmLimit} tokens），跳过`);
         continue;
@@ -791,7 +827,10 @@ async function runChain(chain, payload, ctx, res) {
       const maxResponseBytes = cfg.gateway.maxResponseBytes || 32 * 1024 * 1024;
       for await (const chunk of upstream) {
         responseBytes += chunk.length;
-        if (responseBytes > maxResponseBytes) throw new Error(`上游响应超过 ${maxResponseBytes} 字节限制`);
+        if (responseBytes > maxResponseBytes) {
+          upstream.destroy(); // 立即关闭底层流，避免 keepAlive socket 带着未读数据滞留
+          throw new Error(`上游响应超过 ${maxResponseBytes} 字节限制`);
+        }
         chunks.push(chunk);
       }
       const buf = Buffer.concat(chunks);
@@ -805,7 +844,7 @@ async function runChain(chain, payload, ctx, res) {
       const costUsd = costResult.usd;
       quota.recordCall(pname, true, usage.tokensIn, usage.tokensOut, { id: entry.model.id, free: entry.free === true, priceIn: entry.model.priceIn, priceOut: entry.model.priceOut, billingMode: costResult.billingMode }, costUsd);
       metrics.recordResult(entry.qualifiedId, true, okLatency);
-      metrics.recordTokens(pname, entry.model.id, usage.tokensIn, usage.tokensOut, Date.now(), entry.provider.quotaTimeZone || (pname === 'google' ? 'America/Los_Angeles' : 'UTC'));
+      metrics.recordTokens(pname, entry.model.id, usage.tokensIn, usage.tokensOut, Date.now(), providerQuotaTimeZone(entry.provider, pname));
       if (token) quota.recordTokenUsage(token.id, usage.tokensIn, usage.tokensOut, true, costUsd);
       const histTs = Date.now();
       const respText = data.choices?.[0]?.message?.content ?? JSON.stringify(data).slice(0, 500);
@@ -1078,9 +1117,9 @@ async function proxyStream(upstream, res, { entry, chainDesc, idx, ctx, t0, rele
     const costResult = ok ? calcCostResult(entry, usage) : { usd: 0, breakdown: null, cacheHitRate: 0 };
     const costUsd = costResult.usd;
     if (ok) {
-      quota.recordCall(entry.provider.name, true, usage.tokensIn, usage.tokensOut, { id: entry.model.id, free: entry.free === true }, costUsd);
+      quota.recordCall(entry.provider.name, true, usage.tokensIn, usage.tokensOut, { id: entry.model.id, free: entry.free === true, priceIn: entry.model.priceIn, priceOut: entry.model.priceOut, billingMode: entry.model.billingMode }, costUsd);
       metrics.recordResult(entry.qualifiedId, true, Date.now() - t0);
-      metrics.recordTokens(entry.provider.name, entry.model.id, usage.tokensIn, usage.tokensOut, Date.now(), entry.provider.quotaTimeZone || (entry.provider.name === 'google' ? 'America/Los_Angeles' : 'UTC'));
+      metrics.recordTokens(entry.provider.name, entry.model.id, usage.tokensIn, usage.tokensOut, Date.now(), providerQuotaTimeZone(entry.provider));
       if (token) quota.recordTokenUsage(token.id, usage.tokensIn, usage.tokensOut, true, costUsd);
     } else {
       quota.recordCall(entry.provider.name, false);
@@ -1163,7 +1202,7 @@ async function proxyStream(upstream, res, { entry, chainDesc, idx, ctx, t0, rele
 async function handleChat(req, res, token, master = false) {
   let payload;
   try {
-    payload = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8'));
+    payload = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024);
   } catch (e) {
     return json(res, 400, { error: { message: '请求体解析失败: ' + e.message } });
   }
@@ -1297,7 +1336,7 @@ async function runChatCompletion(req, res, payload, token, { kind = 'chat', anth
   }
 
   return runChain(chain, payload, { kind, taskType, token, stream: !!payload.stream, modelSpec: rawSpec, variant, cacheKey: cacheKeyStr,
-    anthropic, chainOverride: !!chainOverride, routeGroup,
+    anthropic, chainOverride: !!chainOverride, routeGroup, req,
     client: req.headers['user-agent'] || '', ip: req.socket.remoteAddress || '' }, res);
 }
 
@@ -1381,7 +1420,7 @@ function openAIToAnthropic(data) {
 async function handleAnthropicMessages(req, res, token, master = false) {
   let body;
   try {
-    body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8'));
+    body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024);
   } catch (e) {
     return json(res, 400, { error: { type: 'invalid_request_error', message: '请求体解析失败: ' + e.message } });
   }
@@ -1398,7 +1437,7 @@ async function handleAnthropicMessages(req, res, token, master = false) {
 async function handleEmbeddings(req, res, token) {
   let payload;
   try {
-    payload = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8'));
+    payload = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024);
   } catch (e) {
     return json(res, 400, { error: { message: '请求体解析失败: ' + e.message } });
   }
@@ -1416,7 +1455,7 @@ async function handleEmbeddings(req, res, token) {
     return json(res, 502, { error: { message: token ? '令牌模型范围内无可用 embedding 模型' : '无可用 embedding 模型（请在渠道配置中添加 type:"embedding" 的模型）' } });
   }
   return runChain(chain, payload, { kind: 'embeddings', taskType: 'embedding', token, stream: false, modelSpec,
-    client: req.headers['user-agent'] || '', ip: req.socket.remoteAddress || '' }, res);
+    req, client: req.headers['user-agent'] || '', ip: req.socket.remoteAddress || '' }, res);
 }
 
 // ---------------- /v1/models ----------------
@@ -1868,7 +1907,7 @@ async function handleAdmin(req, res, pathname) {
       return json(res, 200, {
         ...snapshot,
         process: {
-          version: require('./package.json').version, pid: process.pid, nodeVersion: process.version,
+          version: PACKAGE_VERSION, pid: process.pid, nodeVersion: process.version,
           uptimeSec: Math.floor(process.uptime()), configGeneration, draining: shuttingDown,
           rssBytes: process.memoryUsage().rss, heapUsedBytes: process.memoryUsage().heapUsed,
         },
@@ -1901,7 +1940,7 @@ async function handleAdmin(req, res, pathname) {
     const s = quota.getSummary();
     return json(res, 200, {
       configPath: CONFIG_PATH,
-      version: require('./package.json').version,
+      version: PACKAGE_VERSION,
       gateway: {
         port: cfg.gateway.port,
         uptimeSec: Math.floor(process.uptime()),
@@ -1922,36 +1961,13 @@ async function handleAdmin(req, res, pathname) {
         cache: cfg.gateway.cache !== false,
         configGeneration,
       },
-      providers: cfg.providers.map((p) => ({
-        name: p.name,
-        displayName: p.displayName,
-        baseURL: p.baseURL,
-        apiKeyMasked: p.apiKey ? maskKey(p.apiKey) : (p.type === 'oauth' ? 'OAuth' : ''),
-        keyCount: (p.keys || []).length,
-        type: p.type || 'apikey',
-        tier: p.tier || (p.type === 'oauth' ? 'subscription' : null),
-        oauthExpiry: p.type === 'oauth' && p.oauth ? (p.oauth.expiresAt || null) : null,
-        enabled: !!p.enabled,
-        officialQuota: (() => {
-          const q = quota.getOfficialQuota(p.name);
-          return q ? { ...q.result, ageMs: Date.now() - q.ts } : null;
-        })(),
-        weight: p.weight || 1,
-        dailyLimit: p.dailyLimit,
-        minIntervalMs: p.minIntervalMs || 0,
-        tpmLimit: p.tpmLimit || null,
-        tpdLimit: p.tpdLimit || null,
-        cooldownUntil: quota.getCooldown(p.name) || null,
-        ban: (() => { const b = quota.getBan(p.name); return b?.blocked ? b : null; })(),
-        todayCalls: (s.day[p.name] || { calls: 0 }).calls,
-        todayErrors: (s.day[p.name] || { errors: 0 }).errors,
-        todayFreeCalls: (s.day[p.name] || { freeCalls: 0 }).freeCalls || 0,
-        models: (p.models || []).map((m) => ({
-          id: m.id, free: isFreeModel(m), vision: !!m.vision, type: m.type || 'chat',
-          context: m.context || null, output: m.output || null, tags: m.tags || [],
-          priceIn: m.priceIn ?? null, priceOut: m.priceOut ?? null,
-        })),
-      })),
+      providers: buildProvidersState(cfg, s, {
+        maskKey,
+        isFreeModel,
+        getOfficialQuota: (name) => quota.getOfficialQuota(name),
+        getCooldown: (name) => quota.getCooldown(name),
+        getBan: (name) => quota.getBan(name),
+      }),
       chains: cfg.chains,
       aliases: cfg.aliases || {},
       tokens: listTokensForAdmin(),
@@ -1962,15 +1978,7 @@ async function handleAdmin(req, res, pathname) {
       // 读取后台维护的快照（stale-while-revalidate），不在轮询路径上等网络。
       ...launchSnapshots.recent,
       launchFeedMeta: { refreshing: launchRefreshMeta.refreshing, lastError: launchRefreshMeta.lastError, updatedAt: launchRefreshMeta.updatedAt },
-      snapshotAge: (() => { // 价格快照新鲜度（工作台过期提示）
-        const out = {};
-        for (const [chan, file] of [['bigmodel','lib/bigmodel-pricing.json'],['bailian','lib/bailian-pricing.json'],['agnes','lib/agnes-pricing.json']]) {
-          try { const j = JSON.parse(fs.readFileSync(path.join(__dirname, file), 'utf8'));
-            out[chan] = j.fetchedAt ? Math.floor((Date.now() - Date.parse(j.fetchedAt)) / 86400000) : null;
-          } catch (_) { out[chan] = null; }
-        }
-        return out;
-      })(),
+      snapshotAge: pricingSnapshotAge(),
     });
   }
 
@@ -1979,36 +1987,9 @@ async function handleAdmin(req, res, pathname) {
     const urlObj2 = new URL(req.url, 'http://x');
     const days = Math.min(90, Math.max(1, Number(urlObj2.searchParams.get('days')) || 30));
     const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-    const byProvider = {}; // 渠道 → { calls, tokensIn, tokensOut, usd, byModel: {id: usd} }
-    let totalUsd = 0, paidUsd = 0;
     const allDays = quota.exportDays ? quota.exportDays(cutoff) : null;
     if (!allDays) return json(res, 200, { days, byProvider: {}, totalUsd: 0, note: 'quota.exportDays 未实现' });
-    for (const [day, provs] of Object.entries(allDays)) {
-      for (const [pname, pd] of Object.entries(provs)) {
-        const prov = cfg.providers.find((x) => x.name === pname);
-        if (!prov) continue;
-        const slot = (byProvider[pname] ||= { calls: 0, tokensIn: 0, tokensOut: 0, usd: 0, byModel: {} });
-        for (const [mid, md] of Object.entries(pd.models || {})) {
-          const entry = modelIndex.byQualified.get(pname + '/' + mid);
-          const snapshotUsd = Number(md.usd);
-          const usd = Number.isFinite(snapshotUsd)
-            ? snapshotUsd
-            : entry
-              ? calcCostUsd(entry, md.tokensIn || 0, md.tokensOut || 0)
-              : ((md.priceIn || 0) * (md.tokensIn || 0) + (md.priceOut || 0) * (md.tokensOut || 0)) / 1e6;
-          const costKnown = Number.isFinite(snapshotUsd) || (md.priceIn != null || md.priceOut != null) || !!entry;
-          if (!costKnown) slot.unpriced = (slot.unpriced || 0) + (md.calls || 0);
-          slot.calls += md.calls || 0;
-          slot.tokensIn += md.tokensIn || 0;
-          slot.tokensOut += md.tokensOut || 0;
-          slot.usd += usd;
-          slot.byModel[mid] = (slot.byModel[mid] || 0) + usd;
-          totalUsd += usd;
-          if (prov.tier !== 'subscription' && !(entry && entry.free)) paidUsd += usd;
-        }
-      }
-    }
-    return json(res, 200, { days, byProvider, totalUsd, paidUsd });
+    return json(res, 200, { days, ...buildCostReport(allDays, cfg, modelIndex, calcCostUsd) });
   }
 
   // ---- 数据看板 ----
@@ -2047,7 +2028,7 @@ async function handleAdmin(req, res, pathname) {
   // ---- 供应商管理 ----
   if (req.method === 'POST' && pathname === '/admin/api/providers') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     if (!body.name || !body.baseURL) return json(res, 400, { error: 'name 与 baseURL 必填' });
     const existing = cfg.providers.find((p) => p.name === body.name);
@@ -2125,8 +2106,8 @@ async function handleAdmin(req, res, pathname) {
     const p = cfg.providers.find((x) => x.name === name);
     if (!p) return json(res, 404, { error: '未找到供应商' });
     let body = {};
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8') || '{}'); } catch (_) {}
-    const probeModel = body.model ? (p.models || []).find((m) => m.id === body.model) : (p.models || [])[0];
+try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024, { allowEmpty: true }); } catch (_) {}
+const probeModel = body.model ? (p.models || []).find((m) => m.id === body.model) : (p.models || [])[0];
     if (!probeModel) return json(res, 400, { error: '该供应商未配置模型' });
     const entry = modelIndex.byQualified.get(`${p.name}/${probeModel.id}`);
     if (!entry) return json(res, 400, { error: '模型索引缺失' });
@@ -2138,7 +2119,8 @@ async function handleAdmin(req, res, pathname) {
         max_tokens: 8,
       }, { timeoutMs: 30000, localPort: cfg.gateway.port });
       if (upstream.statusCode < 400) {
-        for await (const _ of upstream) break; // 丢弃响应体
+        for await (const _ of upstream) break; // 丢弃响应体；随后销毁流，避免 keepAlive socket 滞留
+      upstream.destroy?.();
         quota.clearBan(name);
         quota.recordCooldown(name, 0);
         return json(res, 200, { ok: true, latencyMs: Date.now() - t0, model: probeModel.id });
@@ -2156,7 +2138,7 @@ async function handleAdmin(req, res, pathname) {
   }
   if (req.method === 'POST' && pathname === '/admin/api/tokens') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     const r = tokensLib.upsertToken(cfg, body);
     if (r.error) return json(res, 400, { error: r.error });
@@ -2179,7 +2161,7 @@ async function handleAdmin(req, res, pathname) {
   // ---- 链路保存（部分更新，不动密钥） ----
   if (req.method === 'POST' && pathname === '/admin/api/chains') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     if (!body.chains || typeof body.chains !== 'object') return json(res, 400, { error: 'chains 必须是对象' });
     cfg.chains = body.chains;
@@ -2194,7 +2176,7 @@ async function handleAdmin(req, res, pathname) {
   // 旧 JSON 编辑接口继续使用 body.keys；操作式 keyOps 支持局部增删且永不回传掩码
   if (req.method === 'POST' && pathname === '/admin/api/providers/key-ops') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     const provider = cfg.providers.find((item) => item.name === body.provider);
     if (!provider) return json(res, 404, { error: '供应商不存在' });
@@ -2222,7 +2204,7 @@ async function handleAdmin(req, res, pathname) {
     }
     if (req.method === 'POST') {
       let body;
-      try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+      try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
       catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
       const { id, name, note, models, keysByProvider, setActive } = body;
       if (!name || !String(name).trim()) return json(res, 400, { error: '路由组名称必填' });
@@ -2272,7 +2254,7 @@ async function handleAdmin(req, res, pathname) {
   // ---- 路由组启用切换：{ id: 'rg-xxx' } 启用该组，{ id: null } 回默认任务链路 ----
   if (req.method === 'POST' && pathname === '/admin/api/route-groups/activate') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     cfg.routeGroups = cfg.routeGroups || [];
     const id = body.id ? String(body.id) : null;
@@ -2298,7 +2280,7 @@ async function handleAdmin(req, res, pathname) {
   if (req.method === 'POST' && pathname === '/admin/api/admin-token/rotate') {
     requireAdminMutation(req); // CSRF：无 x-admin-token 头时校验 Origin/Referer
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
 
     const nextToken = String(body.newAdminToken || '').trim();
@@ -2352,7 +2334,7 @@ async function handleAdmin(req, res, pathname) {
   if (req.method === 'POST' && pathname === '/admin/api/users') {
     requireAdminRole(req);
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     const r = userStore.create(body);
     if (r.error) return json(res, 400, { error: r.error });
@@ -2362,7 +2344,7 @@ async function handleAdmin(req, res, pathname) {
   if (req.method === 'POST' && pathname === '/admin/api/users/update') {
     requireAdminRole(req);
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     const r = userStore.update(body.id, body.patch || {});
     if (r.error) return json(res, 400, { error: r.error });
@@ -2380,7 +2362,7 @@ async function handleAdmin(req, res, pathname) {
   if (req.method === 'POST' && pathname === '/admin/api/users/reset-password') {
     requireAdminRole(req);
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     const r = userStore.changePassword(body.id, body.password, { requireCurrent: null });
     if (r.error) return json(res, 400, { error: r.error });
@@ -2400,7 +2382,7 @@ async function handleAdmin(req, res, pathname) {
   if (req.method === 'POST' && pathname === '/admin/api/users/delete') {
     requireAdminRole(req);
     let body;
-    try { body = JSON.parse((await readRequestBody(req, 64 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, 64 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     const r = userStore.remove(body.id);
     if (r.error) return json(res, 404, { error: r.error });
@@ -2428,7 +2410,7 @@ async function handleAdmin(req, res, pathname) {
   // ---- 设置保存（PATCH 仅更新提交字段；POST 保留兼容） ----
   if ((req.method === 'PATCH' || req.method === 'POST') && pathname === '/admin/api/settings') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     if (body.regenerateApiKey) cfg.gateway.apiKey = generateApiKey();
     for (const k of ['requestTimeoutMs', 'strategy', 'weightedPool', 'autoBanThreshold', 'autoBanMinutes', 'allowRemoteAdmin', 'streamIdleTimeoutMs', 'webhookUrl', 'replay', 'cache', 'modelSyncHours', 'priceSyncHours', 'autoSyncOnMiss', 'userMaxFailures', 'userLockMinutes']) {
@@ -2463,9 +2445,13 @@ async function handleAdmin(req, res, pathname) {
   // ---- 模型库（ZCode 手动配置用：全供应商模型 + 裸 ID 归属标注） ----
   if (req.method === 'GET' && pathname === '/admin/api/catalog') {
     // 读取后台维护的全量快照，不在请求路径上等外部网络；投影逻辑在 lib/server/catalog.js
-    const feed = getLaunchSnapshot('full');
-    const catalog = buildCatalog(cfg, feed, { isFreeModel, modelTierSmart });
-    return json(res, 200, catalog);
+    // 投影对 2600+ 模型约 280ms，用短 TTL 缓存避免每次打开模型页都重算。
+    const now = Date.now();
+    if (!catalogProjectionCache.data || now - catalogProjectionCache.at >= CATALOG_CACHE_TTL_MS) {
+      catalogProjectionCache.data = buildCatalog(cfg, getLaunchSnapshot('full'), { isFreeModel, modelTierSmart });
+      catalogProjectionCache.at = now;
+    }
+    return json(res, 200, catalogProjectionCache.data);
   }
 
   // ---- 模型价格手动同步 ----
@@ -2479,7 +2465,7 @@ async function handleAdmin(req, res, pathname) {
   }
   if (req.method === 'POST' && pathname === '/admin/api/aliases') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     if (!body.aliases || typeof body.aliases !== 'object') return json(res, 400, { error: 'aliases 必须是对象' });
     cfg.aliases = body.aliases;
@@ -2514,7 +2500,7 @@ async function handleAdmin(req, res, pathname) {
   }
   if (req.method === 'POST' && pathname === '/admin/api/config/import') {
     let body;
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8')); }
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
     catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
     if (!Array.isArray(body.providers)) return json(res, 400, { error: '导入文件缺少 providers 数组' });
     if (body._export?.redacted) {
@@ -2541,8 +2527,8 @@ async function handleAdmin(req, res, pathname) {
   // ---- 模型同步：从各上游拉取真实模型列表并合并进配置 ----
   if (req.method === 'POST' && pathname === '/admin/api/sync-models') {
     let body = {};
-    try { body = JSON.parse((await readRequestBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024)).toString('utf-8') || '{}'); } catch (_) {}
-    const r = await runModelSync(body.provider || null, 'manual', { prune: body.prune === true });
+try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024, { allowEmpty: true }); } catch (_) {}
+const r = await runModelSync(body.provider || null, 'manual', { prune: body.prune === true });
     return json(res, 200, { ok: true, ...r });
   }
 
@@ -2637,12 +2623,9 @@ async function handleAdmin(req, res, pathname) {
   return json(res, 404, { error: '未知管理接口' });
 }
 
-// 完整历史（绕过 getSummary 的 50 条截断）
+// 完整历史（绕过 getSummary 的 50 条截断，走 quota store 统一出口）
 function fullHistory() {
-  try {
-    const raw = fs.readFileSync(quota.STATE_PATH, 'utf-8');
-    return (JSON.parse(raw).history) || [];
-  } catch (_) { return []; }
+  return quota.getHistory();
 }
 
 // 看板磁盘状态由调用方读取；聚合与令牌投影保持在纯模块中。

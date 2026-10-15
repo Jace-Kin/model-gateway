@@ -7,6 +7,7 @@ const { calcCostResult, calcCostUsd } = require('./lib/server/cost');
 const { createReplayStore, redactReplay } = require('./lib/server/replay-store');
 const { createResponseCache, makeCacheKey } = require('./lib/server/response-cache');
 const { jsonHeaders, json, readBody, maskKey, safeEqual, isLocal } = require('./lib/server/http');
+const { normalizeUsage } = require('./lib/upstream');
 const {
   adminTokenFingerprint,
   listTokensForAdmin,
@@ -237,4 +238,47 @@ test('admin token fingerprint and projections are deterministic and free of I/O'
   assert.equal(stats.models[0].calls, 2);
   assert.equal(stats.tasks.chat, 2);
   assert.equal(stats.tokens[0].used.calls, 2);
+});
+
+test('normalizeUsage clamps negatives, fills missing sides and passes through metadata', () => {
+  // 负数夹紧：负 token 不应进入账单
+  assert.deepEqual(normalizeUsage({ prompt_tokens: -10, completion_tokens: 20 }), {
+    tokensIn: 0, tokensOut: 20, uncachedIn: 0, cachedRead: 0, cacheWrite5m: 0, cacheWrite1h: 0,
+    cacheWrite: 0, reasoning: 0, serviceTier: null, inferenceGeo: null, estimated: false,
+    cacheHitRate: 0,
+  });
+  // 仅 prompt_tokens（无 completion）→ 输出 0，不报错
+  const onlyPrompt = normalizeUsage({ prompt_tokens: 100 });
+  assert.equal(onlyPrompt.tokensIn, 100);
+  assert.equal(onlyPrompt.tokensOut, 0);
+  // 缓存读 > 总输入 → uncachedIn 夹紧为 0（防止符号错误进账）
+  const overCached = normalizeUsage({ prompt_tokens: 5, prompt_tokens_details: { cached_tokens: 50 } });
+  assert.equal(overCached.cachedRead, 50);
+  assert.equal(overCached.uncachedIn, 0);
+  // service_tier / inference_geo 透传
+  const meta = normalizeUsage({ prompt_tokens: 1, completion_tokens: 2, service_tier: 'flex', inference_geo: 'us' });
+  assert.equal(meta.serviceTier, 'flex');
+  assert.equal(meta.inferenceGeo, 'us');
+});
+
+test('normalizeUsage handles Anthropic cache semantics and Gemini reasoning', () => {
+  // Anthropic：input_tokens 不含缓存部分，总输入 = input + cache_read + cache_write
+  const anthropic = normalizeUsage({
+    input_tokens: 10,
+    output_tokens: 3,
+    cache_read_input_tokens: 4,
+    cache_creation: { ephemeral_1h_input_tokens: 2 },
+  });
+  assert.equal(anthropic.tokensIn, 10 + 4 + 2);
+  assert.equal(anthropic.cachedRead, 4);
+  assert.equal(anthropic.cacheWrite1h, 2);
+  assert.equal(anthropic.cacheWrite, 2);
+  // Gemini：candidatesTokenCount 不含 thoughts，需加上
+  const gemini = normalizeUsage({ promptTokenCount: 7, candidatesTokenCount: 5, thoughtsTokenCount: 2 });
+  assert.equal(gemini.tokensIn, 7);
+  assert.equal(gemini.tokensOut, 7);
+  assert.equal(gemini.reasoning, 2);
+  // 未知结构 → null
+  assert.equal(normalizeUsage({}), null);
+  assert.equal(normalizeUsage(null), null);
 });
