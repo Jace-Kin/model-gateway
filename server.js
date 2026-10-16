@@ -34,6 +34,9 @@ const PRICING_SNAPSHOT_FILES = [
 // catalog 投影的短 TTL 缓存：2600+ 模型每次投影约 280ms，避免高频请求重复 CPU。
 const CATALOG_CACHE_TTL_MS = 5000;
 const catalogProjectionCache = { at: 0, data: null };
+// 活动中心投影只扫描促销字段（量级小），但同样用短 TTL 缓存避免每次打开活动页重算。
+const PROMOTIONS_CACHE_TTL_MS = 5000;
+const promotionsProjectionCache = { at: 0, data: null };
 const pricingSnapshotCache = new Map(); // chan -> { mtimeMs, value }
 function pricingSnapshotAge() {
   const out = {};
@@ -132,6 +135,7 @@ const { createReplayStore } = require('./lib/server/replay-store');
 const { createResponseCache } = require('./lib/server/response-cache');
 const { json, readBody: readRequestBody, readJsonBody, maskKey, safeEqual, isLocal } = require('./lib/server/http');
 const { adminTokenFingerprint, listTokensForAdmin: projectTokensForAdmin, buildStats, mergeProviderModels, buildCostReport, buildProvidersState } = require('./lib/server/admin-projections');
+const { buildPromotions, normalizeManualPromotion, validateManualPromotion } = require('./lib/server/promotions');
 const { providerSemaphores } = require('./lib/concurrency');
 const { ReservationCursor, globalSemaphore, providerLimiter } = require('./lib/concurrency');
 const { planModelSync } = require('./lib/modelsync');
@@ -218,6 +222,11 @@ function persistConfig() {
   // save 内部已读回文件，直接复用其哈希，避免再次同步读盘
   lastConfigHash = getConfigLastWrittenHash();
   if (configCacheReady) invalidateConfigCache();
+  // 配置一旦保存，模型库/活动中心投影立即失效（否则 CRUD 后 5 秒内读到旧数据）
+  catalogProjectionCache.data = null;
+  catalogProjectionCache.at = 0;
+  promotionsProjectionCache.data = null;
+  promotionsProjectionCache.at = 0;
 }
 function invalidateConfigCache() {
   configGeneration++;
@@ -1804,6 +1813,7 @@ const ADMIN_ASSET_FILES = new Map([
   ['/admin/assets/admin-tokens-logs.js', { file: 'assets/admin-tokens-logs.js', type: 'text/javascript; charset=utf-8' }],
   ['/admin/assets/admin-routing.js', { file: 'assets/admin-routing.js', type: 'text/javascript; charset=utf-8' }],
   ['/admin/assets/admin-settings-playground.js', { file: 'assets/admin-settings-playground.js', type: 'text/javascript; charset=utf-8' }],
+  ['/admin/assets/admin-promotions.js', { file: 'assets/admin-promotions.js', type: 'text/javascript; charset=utf-8' }],
   ['/admin/assets/admin-boot.js', { file: 'assets/admin-boot.js', type: 'text/javascript; charset=utf-8' }],
 ]);
 function serveAdminAsset(req, res, pathname) {
@@ -2452,6 +2462,49 @@ const probeModel = body.model ? (p.models || []).find((m) => m.id === body.model
       catalogProjectionCache.at = now;
     }
     return json(res, 200, catalogProjectionCache.data);
+  }
+
+  // ---- 活动中心：促销聚合 + 人工活动管理 ----
+  if (req.method === 'GET' && pathname === '/admin/api/promotions') {
+    const now = Date.now();
+    if (!promotionsProjectionCache.data || now - promotionsProjectionCache.at >= PROMOTIONS_CACHE_TTL_MS) {
+      promotionsProjectionCache.data = buildPromotions(cfg, getLaunchSnapshot('full'), { now: () => now });
+      promotionsProjectionCache.at = now;
+    }
+    return json(res, 200, promotionsProjectionCache.data);
+  }
+  if (req.method === 'POST' && pathname === '/admin/api/promotions') {
+    let body;
+    try { body = await readJsonBody(req, cfg.gateway.maxRequestBytes || 20 * 1024 * 1024); }
+    catch (_) { return json(res, 400, { error: 'JSON 解析失败' }); }
+    const promo = normalizeManualPromotion(body.promotion || body);
+    const errors = validateManualPromotion(promo);
+    if (errors.length) return json(res, 400, { error: errors.join('；') });
+    if (!promo.id) promo.id = 'promo-' + crypto.randomBytes(4).toString('hex');
+    if ((cfg.promotions || []).some((p) => p.id === promo.id)) return json(res, 400, { error: `活动 ID 已存在: ${promo.id}` });
+    cfg.promotions = [...(cfg.promotions || []), promo];
+    persistConfig();
+    log(`🎯 人工活动已保存: ${promo.title}`);
+    return json(res, 200, { ok: true, id: promo.id });
+  }
+  if (req.method === 'POST' && pathname.startsWith('/admin/api/promotions/delete/')) {
+    const id = decodeURIComponent(pathname.split('/').pop());
+    const before = (cfg.promotions || []).length;
+    cfg.promotions = (cfg.promotions || []).filter((p) => p.id !== id);
+    if (cfg.promotions.length === before) return json(res, 404, { error: '未找到活动' });
+    persistConfig();
+    log(`🎯 人工活动已删除: ${id}`);
+    return json(res, 200, { ok: true });
+  }
+  if (req.method === 'POST' && pathname.startsWith('/admin/api/promotions/toggle/')) {
+    const id = decodeURIComponent(pathname.split('/').pop());
+    const promo = (cfg.promotions || []).find((p) => p.id === id);
+    if (!promo) return json(res, 404, { error: '未找到活动' });
+    promo.enabled = promo.enabled === false;
+    promo.updatedAt = new Date().toISOString();
+    persistConfig();
+    log(`🎯 人工活动 ${id} 已${promo.enabled ? '启用' : '禁用'}`);
+    return json(res, 200, { ok: true, enabled: promo.enabled });
   }
 
   // ---- 模型价格手动同步 ----

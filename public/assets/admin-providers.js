@@ -3,6 +3,55 @@
 // ---- 渠道操作 ----
 let PROVIDER_EDITING = null;
 let PROVIDER_KEYS_TOUCHED = false;
+
+// 各供应商 API Key 获取/管理页（编辑渠道时按 name 匹配；未匹配时隐藏入口）
+const API_KEY_MANAGEMENT_URLS = {
+  deepseek: 'https://platform.deepseek.com/api_keys',
+  moonshot: 'https://platform.kimi.com/console/api-keys',
+  stepfun: 'https://platform.stepfun.com/interface-key',
+  minimax: 'https://platform.minimax.cn/console',
+  together: 'https://api.together.ai/settings/projects/~current/api-keys',
+  novita: 'https://novita.ai/console',
+  groq: 'https://console.groq.com/keys',
+  fireworks: 'https://app.fireworks.ai/settings/users/api-keys',
+  deepinfra: 'https://deepinfra.com/dash/api_keys',
+  agnes: 'https://platform.agnes-ai.com/login',
+  openrouter: 'https://openrouter.ai/settings/keys',
+  zenmux: 'https://zenmux.ai/platform/management',
+  aihubmix: 'https://console.aihubmix.com/',
+  orcarouter: 'https://www.orcarouter.ai/console',
+  tokenrouter: 'https://tokenrouter.com/console/api-keys',
+  bai: 'https://b.ai/',
+  google: 'https://aistudio.google.com/app/apikey',
+  nvidia: 'https://org.ngc.nvidia.com/setup/api-key',
+  huggingface: 'https://huggingface.co/settings/tokens',
+  unisound: 'https://maas.unisound.com/docs/api/text/openai-compatible',
+  cavoti: 'https://cavoti.com/zh-cn/',
+  atria: 'https://atria-asi.ai/',
+  dots: 'https://www.askdiandian.com/',
+  sensenova: 'https://platform.sensenova.cn/',
+  zai: 'https://open.bigmodel.cn/usercenter/apikeys',
+  bigmodel: 'https://open.bigmodel.cn/usercenter/apikeys',
+  siliconflow: 'https://cloud.siliconflow.cn/account/ak',
+  modelscope: 'https://modelscope.cn/',
+  bailian: 'https://bailian.console.aliyun.com/?apiKey=1',
+};
+
+function updateKeyLink(name) {
+  const link = document.getElementById('f_key_link');
+  if (!link) return;
+  const url = API_KEY_MANAGEMENT_URLS[name];
+  if (url) {
+    link.href = url;
+    link.style.display = 'inline';
+    link.textContent = '获取 API Key ↗';
+    link.title = '前往 ' + (name || '该供应商') + ' 官网获取/管理 API Key';
+  } else {
+    link.href = '#';
+    link.style.display = 'none';
+  }
+}
+
 function openAdd() {
   PROVIDER_EDITING = null;
   PROVIDER_KEYS_TOUCHED = false;
@@ -12,6 +61,7 @@ function openAdd() {
   $('#f_keys').value = ''; $('#f_weight').value = 1; $('#f_limit').value = ''; $('#f_interval').value = 300;
   $('#f_tpm').value = ''; $('#f_tpd').value = '';
   $('#f_models').value = '[{"id":"model-id","free":true,"context":128000,"output":8192,"vision":false,"tags":["general"]}]';
+  updateKeyLink(null);
   $('#dlgAdd').showModal();
 }
 function editProvider(name) {
@@ -45,6 +95,7 @@ function editProvider(name) {
     ...(model.unverifiedReleasedAt ? { unverifiedReleasedAt: model.unverifiedReleasedAt } : {}),
     ...(model.promoFree ? { promoFree: true } : {}), ...(model.promoDiscount ? { promoDiscount: model.promoDiscount } : {}), ...(model.promoText ? { promoText: model.promoText } : {}),
   })), null, 2);
+  updateKeyLink(p.name);
   $('#dlgAdd').showModal();
 }
 async function saveProvider() {

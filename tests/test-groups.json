@@ -25,6 +25,7 @@
         "test-oauth-singleflight.js",
         "test-pricesync-sources.js",
         "test-provider-rotation-report.js",
+        "test-promotions.js",
         "test-regex-equivalence.js",
         "test-runtime-tracker.js",
         "test-server-modules.js",

@@ -185,6 +185,8 @@ const WRITE_ACTIONS = new Set([
   'clear-stats',
   // 配置
   'save-settings',
+  // 活动中心（人工活动增删改）
+  'promo-save', 'promo-delete', 'promo-toggle', 'promo-open-add',
   // 演练场会产生真实调用与费用
   'run-playground',
 ]);

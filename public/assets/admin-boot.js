@@ -73,6 +73,14 @@ const ACTION_HANDLERS = {
     else CATALOG_PAGE = totalPages;
     renderCatalog();
   },
+  // 活动中心
+  'promo-filter': () => renderPromotions(),
+  'promo-refresh': () => loadPromotions(),
+  'promo-open-add': () => openPromoAdd(),
+  'promo-save': () => savePromo(),
+  'promo-delete': (element) => deletePromo(element.dataset.promoId, element.dataset.promoTitle),
+  'promo-toggle': (element) => togglePromo(element.dataset.promoId, element.dataset.promoEnabled !== 'true'),
+  'promo-goto-model': (element) => gotoPromoModel(element.dataset.provider, element.dataset.model),
 };
 
 document.addEventListener('click', (event) => {
@@ -108,6 +116,7 @@ document.addEventListener('change', (event) => {
   if (element.matches('[data-catalog-filter]')) return applyCatalogFilterChange();
   if (element.dataset.action === 'filter-logs') return Promise.resolve(loadLogs()).catch(handleUiError);
   if (element.dataset.action === 'filter-rg-picker') return renderRgPicker();
+  if (element.dataset.action === 'promo-filter') return renderPromotions();
   if (element.dataset.action === 'rg-toggle-model') return rgToggle(element.dataset.model, element.checked);
   if (element.dataset.action === 'import-config') return Promise.resolve(importCfg(element)).catch(handleUiError);
   if (element.id === 'f_keys') PROVIDER_KEYS_TOUCHED = true;

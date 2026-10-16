@@ -116,6 +116,87 @@
       "quote": "AIHubMix docs site is a Mintlify documentation SPA; no per-model launch dates or release changelog were present in fetched pages.",
       "evidence": [],
       "blocker": "官方文档无模型发布日期/发布日志，模型目录 API 无 created 时间字段，无法验证模型首次发布日期。"
+    },
+    "DeepSeek": {
+      "sourceURL": "https://api-docs.deepseek.com/quick_start/pricing",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked official pricing page and API docs; pricing page lists current models (deepseek-flash / deepseek-v4-pro) but no per-model launch dates.",
+      "quote": "DeepSeek official pricing lists models and per-token prices only; no release/launch date fields are present.",
+      "evidence": [],
+      "blocker": "官方定价/文档页未提供模型发布日期字段，无法验证模型首次发布日期。"
+    },
+    "Moonshot AI": {
+      "sourceURL": "https://platform.moonshot.cn/docs/pricing",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked Kimi API docs and pricing page; file interfaces are temporarily free but model pricing has no launch dates.",
+      "quote": "Kimi API pricing page lists model token prices; no model launch/release dates are published.",
+      "evidence": [],
+      "blocker": "官方文档无模型发布日期字段（仅文件接口限时免费说明），无法验证模型首次发布日期。"
+    },
+    "StepFun": {
+      "sourceURL": "https://platform.stepfun.com/",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked StepFun open platform homepage and model overview; no launch-date fields found.",
+      "quote": "StepFun platform page shows model overview (Step 5 preview etc.) without release dates.",
+      "evidence": [],
+      "blocker": "官方平台未发布模型具体发布日期，无法验证模型首次发布日期。"
+    },
+    "MiniMax": {
+      "sourceURL": "https://platform.minimax.cn/docs/pricing/overview",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked MiniMax pricing docs; M3/M2.7 pricing listed, historical free music models noted as discontinued, but no model launch dates.",
+      "quote": "MiniMax pricing docs list model prices (M3, M2.7, H3) but no release dates.",
+      "evidence": [],
+      "blocker": "官方定价文档无模型发布日期字段，无法验证模型首次发布日期。"
+    },
+    "Together AI": {
+      "sourceURL": "https://www.together.ai/pricing",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked Together AI pricing page; free models available (Gemma 4 31B $0) but no per-model launch dates.",
+      "quote": "Together AI pricing page lists models and prices including free tiers; no release dates.",
+      "evidence": [],
+      "blocker": "官方定价页无模型发布日期字段，无法验证模型首次发布日期。"
+    },
+    "Novita AI": {
+      "sourceURL": "https://novita.ai/pricing",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked Novita pricing page and public model directory API; free output models exist but no launch dates.",
+      "quote": "Novita AI model directory returns models and prices publicly; no release-date fields.",
+      "evidence": [],
+      "blocker": "官方模型目录/定价无发布日期字段，无法验证模型首次发布日期。"
+    },
+    "Groq": {
+      "sourceURL": "https://groq.com/pricing/",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked Groq pricing page (client-rendered); free tier mentioned but no per-model launch dates.",
+      "quote": "Groq pricing page is JS-rendered; no model release dates present in fetched content.",
+      "evidence": [],
+      "blocker": "官方定价页无模型发布日期字段，无法验证模型首次发布日期。"
+    },
+    "Fireworks AI": {
+      "sourceURL": "https://fireworks.ai/pricing",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked Fireworks pricing page; free offer mentioned (no credit card) but no model launch dates.",
+      "quote": "Fireworks AI pricing page mentions free offers; no per-model release dates.",
+      "evidence": [],
+      "blocker": "官方定价页无模型发布日期字段，无法验证模型首次发布日期。"
+    },
+    "DeepInfra": {
+      "sourceURL": "https://deepinfra.com/pricing/",
+      "checkedAt": "2026-10-15T06:00:00Z",
+      "result": "unverified",
+      "coverageLimit": "Checked DeepInfra pricing page; free infrastructure mentioned but no model launch dates.",
+      "quote": "DeepInfra pricing page focuses on infrastructure pricing; no per-model release dates.",
+      "evidence": [],
+      "blocker": "官方定价页无模型发布日期字段，无法验证模型首次发布日期。"
     }
   },
   "conclusion": "No accepted first-launch date in this six-channel follow-up. OrcaRouter has a verified availability announcement, not verified first-launch timing. Other channels remain unverified within the explicitly limited sources checked. Historical inputs and feasibility labels must not override these final classifications; unverified is not proof of absence.",

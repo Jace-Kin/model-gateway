@@ -42,6 +42,10 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="1"/><rect x="3" y="14" width="12" height="5" rx="1"/><circle cx="19" cy="16.5" r="2"/></svg>
         模型库<span class="cn">Models</span>
       </button>
+      <button type="button" class="tab" data-action="switch-page" data-page="promotions">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v4H3z"/><path d="M3 11h18v4H3zM3 19h12"/><circle cx="19" cy="19" r="2.5"/></svg>
+        活动<span class="cn">Promotions</span>
+      </button>
       <button type="button" class="tab" data-action="switch-page" data-page="tokens">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12 21 2M16 7l3 3M13 10l2 2"/></svg>
         令牌<span class="cn">Tokens</span>
@@ -225,6 +229,37 @@
 <table id="catalog"><thead>
           <tr><th scope="col">模型 ID</th><th scope="col">限定写法</th><th scope="col">供应商</th><th scope="col">发布日期</th><th scope="col">日期来源 / 可信度</th><th scope="col">类型</th><th scope="col">免费</th><th scope="col">视觉</th><th scope="col">上下文</th><th scope="col">最大输出</th><th scope="col">价格 $/M</th><th scope="col">标签</th></tr>
         </thead><tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ================= 活动中心 ================= -->
+    <div class="page" id="page-promotions">
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); margin-bottom:18px;">
+        <div class="stat hot"><div class="num" id="promo_active">—</div><div class="lbl">进行中 / Active</div></div>
+        <div class="stat"><div class="num" id="promo_free">—</div><div class="lbl">限时免费 / Free</div></div>
+        <div class="stat"><div class="num" id="promo_discount">—</div><div class="lbl">限时折扣 / Discount</div></div>
+        <div class="stat"><div class="num" id="promo_manual">—</div><div class="lbl">人工活动 / Manual</div></div>
+        <div class="stat"><div class="num" id="promo_ended">—</div><div class="lbl">已结束 / Ended</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">供应商活动<span class="note">自动聚合各渠道官方促销（限时免费 / 折扣 / 限时价）+ 人工录入活动</span>
+          <span class="tail">
+            <select id="promo_filter" data-action="promo-filter" aria-label="按活动状态筛选" style="width:150px">
+              <option value="active">进行中</option>
+              <option value="all">全部</option>
+              <option value="free">仅限时免费</option>
+              <option value="discount">仅限时折扣</option>
+              <option value="manual">仅人工活动</option>
+              <option value="ended">已结束</option>
+            </select>
+            <button type="button" class="ghost" data-action="promo-refresh">刷新</button>
+            <button type="button" data-action="promo-open-add">＋ 新增活动</button>
+          </span>
+        </div>
+        <div class="muted" style="font-size:12px; margin:-4px 0 12px;">
+          自动活动来自价格同步（docs 数据源）检测到的官方限时免费 / 折扣 / 限时价，随每日价格同步自动更新；人工活动仅作展示与提醒，不修改模型价格。
+        </div>
+        <div id="promotions" class="promo-list" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
     </div>
 
@@ -492,7 +527,11 @@
   <label for="f_name">名称（唯一标识，如 myprovider）</label><input id="f_name" autocomplete="off">
   <label for="f_display">显示名</label><input id="f_display" autocomplete="off">
   <label for="f_base">Base URL（OpenAI 兼容，如 https://api.example.com/v1）</label><input id="f_base" type="url" autocomplete="url">
-  <label for="f_key">API Key（更新时留空=保留原 Key）</label><input id="f_key" type="password" autocomplete="new-password" placeholder="sk-...">
+  <label for="f_key">API Key（更新时留空=保留原 Key）</label>
+  <div style="display:flex;align-items:center;gap:8px">
+    <input id="f_key" type="password" autocomplete="new-password" placeholder="sk-..." style="flex:1">
+    <a id="f_key_link" href="#" target="_blank" rel="noopener noreferrer" style="white-space:nowrap;font-size:12px" title="前往该供应商官网获取/管理 API Key">获取 API Key ↗</a>
+  </div>
   <label for="f_keys">附加 Key 池（每行一把；未触碰不提交，明确清空才清空）</label><textarea id="f_keys" rows="3" class="mono" spellcheck="false" autocomplete="off" placeholder="sk-aaa&#10;sk-bbb"></textarea>
   <label for="f_weight">权重（weighted 策略分流用，默认 1）</label><input id="f_weight" type="number" min="1" value="1">
   <label for="f_limit">日限额（次/天，留空为不限）</label><input id="f_limit" type="number" min="1">
@@ -556,6 +595,35 @@
   </div>
 </dialog>
 
+<dialog id="dlgPromo" aria-labelledby="promo_dialog_title">
+  <h3 id="promo_dialog_title">新增人工活动</h3>
+  <label for="p_title">活动标题</label><input id="p_title" autocomplete="off" placeholder="如：新用户赠送 100 万 tokens">
+  <label for="p_type">活动类型</label>
+  <select id="p_type">
+    <option value="free">限时免费</option>
+    <option value="discount">限时折扣</option>
+    <option value="coupon">赠送 / 优惠券</option>
+    <option value="other">其他</option>
+  </select>
+  <div class="flex" style="gap:10px">
+    <div style="flex:1"><label for="p_provider">关联供应商（可选）</label><input id="p_provider" autocomplete="off" placeholder="如 openrouter"></div>
+    <div style="flex:1"><label for="p_model">关联模型（可选，可用 provider/id）</label><input id="p_model" autocomplete="off" placeholder="如 openrouter/model-id"></div>
+  </div>
+  <label for="p_discount">折扣百分比（可选，0-100）</label><input id="p_discount" type="number" min="0" max="100" step="1">
+  <div class="flex" style="gap:10px">
+    <div style="flex:1"><label for="p_start">开始时间（可选）</label><input id="p_start" type="datetime-local"></div>
+    <div style="flex:1"><label for="p_end">结束时间（可选）</label><input id="p_end" type="datetime-local"></div>
+  </div>
+  <label for="p_source">来源链接（可选）</label><input id="p_source" type="url" class="mono" autocomplete="off" placeholder="https://...">
+  <label for="p_description">活动说明（可选）</label><textarea id="p_description" rows="3" class="mono" spellcheck="false" placeholder="活动详情、参与方式等"></textarea>
+  <div class="flex" style="margin-top:14px">
+    <label style="margin:0"><input type="checkbox" id="p_enabled" checked style="width:auto"> 启用</label>
+    <span class="spacer"></span>
+    <button type="button" class="ghost" data-action="close-dialog" data-dialog="dlgPromo">取消</button>
+    <button type="button" data-action="promo-save">保存活动</button>
+  </div>
+</dialog>
+
 <dialog id="dlgReplay" aria-labelledby="replay_dialog_title">
   <h3 id="replay_dialog_title">请求 / 响应回放<span class="note" id="rp_meta"></span></h3>
   <label>请求 messages</label>
@@ -577,6 +645,7 @@
 <script src="/admin/assets/admin-tokens-logs.js"></script>
 <script src="/admin/assets/admin-routing.js"></script>
 <script src="/admin/assets/admin-settings-playground.js"></script>
+<script src="/admin/assets/admin-promotions.js"></script>
 <script src="/admin/assets/admin-boot.js"></script>
 </body>
 </html>

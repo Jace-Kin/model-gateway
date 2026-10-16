@@ -19,6 +19,7 @@ const assetNames = [
   'admin-tokens-logs.js',
   'admin-routing.js',
   'admin-settings-playground.js',
+  'admin-promotions.js',
   'admin-boot.js',
 ];
 const assets = Object.fromEntries(assetNames.map((name) => [name, fs.readFileSync(path.join(assetsDir, name), 'utf8')]));
@@ -49,9 +50,20 @@ test('classic script order is explicit and dependency-safe', () => {
     '/admin/assets/admin-tokens-logs.js',
     '/admin/assets/admin-routing.js',
     '/admin/assets/admin-settings-playground.js',
+    '/admin/assets/admin-promotions.js',
     '/admin/assets/admin-boot.js',
   ]);
   assert.doesNotMatch(javascript, /\bimport\s|\bexport\s|type=["']module["']/);
+});
+
+test('every admin script referenced by html is registered in server static routes', () => {
+  const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  // ADMIN_ASSET_FILES 条目形如 ['/admin/assets/xxx.js', { file: ... }]：提取其中登记的资源路径
+  const assetRoutes = new Set([...serverSource.matchAll(/\/admin\/assets\/[A-Za-z0-9._-]+/g)].map((m) => m[0]));
+  const scripts = [...html.matchAll(/<script\s+src="([^"]+)"><\/script>/g)].map((match) => match[1]);
+  for (const src of scripts) {
+    assert.ok(assetRoutes.has(src), `${src} 未在 server.js ADMIN_ASSET_FILES 中登记，浏览器将 404`);
+  }
 });
 
 test('testable core remains isolated in the external core asset', () => {

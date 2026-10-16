@@ -214,6 +214,7 @@ const TITLES = {
   runtime:   ['Runtime', '进程、请求与子系统健康状态'],
   providers: ['Channels', '供应商渠道 · 多 Key 池 · 额度探测'],
   models:    ['Models', '模型库 · 全供应商模型清单与 ID 对照'],
+  promotions:['Promotions', '活动中心 · 供应商限时免费 / 折扣与人工活动'],
   tokens:    ['Tokens', 'API 子密钥 · 额度 / 限流 / 过期'],
   logs:      ['Request Log', '请求日志 · 降级链路追踪'],
   playground:['Playground', '演练场 · 真实链路测试与路由观察'],
@@ -242,6 +243,7 @@ function activatePage(name) {
   if (name === 'logs') loadLogs().catch(handleUiError);
   if (name === 'playground') fillPlaygroundModels();
   if (name === 'models') loadCatalog().catch(handleUiError);
+  if (name === 'promotions' && typeof loadPromotions === 'function') loadPromotions().catch(handleUiError);
   if (name === 'settings') {
     // 进入设置页即体检当前管理员 Token（只回指纹，不回明文）
     if (typeof loadAdminTokenStatus === 'function') loadAdminTokenStatus().catch(() => {});
