@@ -14,7 +14,7 @@ function render(s) {
   return nodes['#st_newmodels'].innerHTML;
 }
 test('only verified newModels render; unverified directory records never become NEW tags', () => {
-  const text = render({ newModels: [{ model: 'verified/model', provider: 'openrouter', ts: Date.now(), launchedAt: new Date().toISOString() }], directoryModels: [{ model: 'unverified/model', provider: 'zenmux', ts: Date.now(), createdAt: new Date().toISOString() }], launchProviders: [{ provider: 'openrouter', dateVerified: true, status: 'ok' }, { provider: 'zenmux', dateVerified: false, status: 'ok' }] });
+  const text = render({ newModels: [{ model: 'verified/model', provider: 'openrouter', ts: Date.now(), launchedAt: new Date().toISOString() }], directoryModels: [{ model: 'unverified/model', provider: 'zenmux', ts: Date.now(), createdAt: new Date().toISOString() }], launchProviders: [{ provider: 'openrouter', dateVerified: true, status: 'ok' }, { provider: 'zenmux', dateVerified: false, status: 'error' }] });
   assert.ok(text.includes('verified/model'));
   assert.ok(!text.includes('unverified/model'));
   assert.ok(!text.includes('上线时间待核实'));

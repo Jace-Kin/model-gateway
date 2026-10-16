@@ -17,7 +17,9 @@ function renderNewModels(s) {
       ` <span class="faint">· ${esc(e.displayName || e.provider)} · ${esc(date)} · ${ago}</span></span>`;
   });
   const feeds = s.launchProviders || [];
-  const incomplete = feeds.filter(f => !f.dateVerified || f.status !== 'ok').length;
+  // 如实统计启用渠道中日期来源未确认或数据不可用的：
+  // ① 未配置官方日期源（dateVerified=false）；② 已配置但抓取失败/陈旧/需认证（error/stale/needs_auth）。
+  const incomplete = feeds.filter(f => f.status !== 'disabled' && (!f.dateVerified || f.status === 'error' || f.status === 'stale' || f.status === 'needs_auth')).length;
   const note = incomplete ? `<div class="faint" style="width:100%;font-size:12px;margin-top:4px">按供应商官方公告或公布日期展示；${incomplete} 个渠道日期来源尚未确认或数据不可用，不代表没有新模型。</div>` : '';
   $('#st_newmodels').innerHTML = (chips.join('') || '<span class="faint" style="font-size:12px">暂无可展示的近 7 天记录。</span>') + note;
 }

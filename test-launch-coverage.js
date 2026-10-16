@@ -84,7 +84,9 @@ test('stale cache retains last success and retries after 30 seconds, then recove
 test('changing provider URL or key invalidates its cached result', async () => {
   let calls = 0;
   const f = createLaunchFeed({ now: () => T, fetchJSON: async () => { calls++; return { data: [row('model')] }; } });
-  const p = { ...providers.find(p => p.name === 'dots') };
+  // 使用一个不在内置日期源（FEEDS）中的渠道，验证默认目录解析的缓存按 URL/Key 失效
+  const catalogOnly = { name: 'catalog-test', enabled: true, baseURL: 'https://catalog-test.example/v1', apiKey: 'test' };
+  const p = { ...catalogOnly };
   await f.get([p]); p.apiKey = 'changed'; await f.get([p]);
   p.baseURL = 'https://new.example/v1'; await f.get([p]);
   assert.equal(calls, 3);
@@ -92,7 +94,8 @@ test('changing provider URL or key invalidates its cached result', async () => {
 
 test('boundary, future, invalid, and duplicate records handled without cross-channel substitution', async () => {
   const f = createLaunchFeed({ now: () => T, fetchJSON: async () => ({ data: [row('edge', T-7*86400000), row('old',T-7*86400000-1000), row('future',T+1000),row('edge',T-7*86400000),{ id:'bad',created:'2026-09-16' }] }) });
-  const r = await f.get([providers.find(p => p.name === 'dots')]);
+  const catalogOnly = { name: 'catalog-test', enabled: true, baseURL: 'https://catalog-test.example/v1', apiKey: 'test' };
+  const r = await f.get([catalogOnly]);
   assert.deepEqual(r.directoryModels.map(m => m.model), ['edge']);
   assert.equal(r.launchProviders[0].unknownDateCount, 2);
 });
