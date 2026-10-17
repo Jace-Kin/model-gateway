@@ -134,12 +134,22 @@ function renderPromotions() {
   }).join('');
 }
 
-async function loadPromotions() {
+async function loadPromotions(opts = {}) {
+  const { silent = false } = opts;
   const r = await api('/admin/api/promotions');
-  if (!r || r.error) return toast(r?.error || '加载失败', false);
+  if (!r || r.error) {
+    if (!silent) toast(r?.error || '加载失败', false);
+    return false;
+  }
   PROMOTIONS = r;
+  const upd = $('#promo_updated');
+  if (upd) {
+    const t = new Date(r.generatedAt || Date.now()).toLocaleTimeString('zh-CN', { hour12: false });
+    upd.textContent = `自动更新 ${t}`;
+  }
   renderPromoProviderOptions();
   renderPromotions();
+  return true;
 }
 
 function openPromoAdd() {
@@ -209,3 +219,36 @@ function gotoPromoModel(provider, model) {
   }
   switchPage('models');
 }
+
+// ---- 活动中心实时同步：30s 自动轮询（页面隐藏时暂停，切走时停止） ----
+let promoPollTimer = null;
+let promoPollGeneration = 0;
+
+function schedulePromoPoll(delay = 30000) {
+  clearTimeout(promoPollTimer);
+  if (document.hidden) return;
+  const generation = ++promoPollGeneration;
+  promoPollTimer = setTimeout(() => runPromoPoll(generation), delay);
+}
+
+async function runPromoPoll(generation) {
+  if (document.hidden || generation !== promoPollGeneration) return;
+  try {
+    await loadPromotions({ silent: true });
+  } catch (_) { /* 轮询失败静默，下轮重试 */ }
+  schedulePromoPoll();
+}
+
+function stopPromoPoll() {
+  promoPollGeneration++;
+  clearTimeout(promoPollTimer);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    promoPollGeneration++;
+    clearTimeout(promoPollTimer);
+  } else if ($('#page-promotions')?.classList.contains('active')) {
+    schedulePromoPoll(0);
+  }
+});

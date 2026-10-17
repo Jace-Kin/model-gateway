@@ -243,7 +243,13 @@ function activatePage(name) {
   if (name === 'logs') loadLogs().catch(handleUiError);
   if (name === 'playground') fillPlaygroundModels();
   if (name === 'models') loadCatalog().catch(handleUiError);
-  if (name === 'promotions' && typeof loadPromotions === 'function') loadPromotions().catch(handleUiError);
+  if (name === 'promotions') {
+    // 活动中心实时同步：进入页面立即加载并启动 30s 自动轮询；离开页面停止
+    if (typeof loadPromotions === 'function') loadPromotions().catch(handleUiError);
+    if (typeof schedulePromoPoll === 'function') schedulePromoPoll();
+  } else if (typeof stopPromoPoll === 'function') {
+    stopPromoPoll();
+  }
   if (name === 'settings') {
     // 进入设置页即体检当前管理员 Token（只回指纹，不回明文）
     if (typeof loadAdminTokenStatus === 'function') loadAdminTokenStatus().catch(() => {});
