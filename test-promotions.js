@@ -150,3 +150,17 @@ test('parsePromoEndDate parses "December 31, 2026" to UTC end-of-day', () => {
   assert.equal(parsePromoEndDate('bogus'), null);
   assert.equal(parsePromoEndDate('January 1, 2027'), '2027-01-01T23:59:59.999Z');
 });
+
+test('buildPromotions carries billingMode/priceNote for unpriced promo models', () => {
+  const cfg = cfgWith([provider('bai', [
+    { id: 'deepseek-v4.1-flash', promoDiscount: 60, promoText: '限时折扣 60%', priceSource: 'promo', billingMode: 'no-public-price', priceNote: '官方未公开 API 定价' },
+  ])]);
+  const r = buildPromotions(cfg, {}, { now: () => NOW });
+  assert.equal(r.total, 1);
+  const item = r.items[0];
+  assert.equal(item.type, 'discount');
+  assert.equal(item.priceIn, null);
+  assert.equal(item.priceOut, null);
+  assert.equal(item.billingMode, 'no-public-price');
+  assert.equal(item.priceNote, '官方未公开 API 定价');
+});

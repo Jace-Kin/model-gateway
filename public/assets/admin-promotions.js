@@ -91,9 +91,15 @@ function renderPromotions() {
   }
   list.innerHTML = rows.map((item) => {
     const isManual = item.kind === 'manual';
-    const priceCell = item.kind === 'auto' && (item.priceIn != null || item.priceOut != null)
-      ? `<span class="mono">${item.priceIn ?? '—'}/${item.priceOut ?? '—'}</span> <span class="faint" style="font-size:11px">$/M</span>`
-      : (item.discountPct != null ? `<span class="mono">${esc(item.discountPct)}% off</span>` : '<span class="faint">—</span>');
+    let priceCell;
+    if (item.kind === 'auto' && (item.priceIn != null || item.priceOut != null)) {
+      priceCell = `<span class="mono">${item.priceIn ?? '—'}/${item.priceOut ?? '—'}</span> <span class="faint" style="font-size:11px">$/M</span>`;
+    } else {
+      const parts = [];
+      if (item.discountPct != null) parts.push(`<span class="mono">${esc(item.discountPct)}% off</span>`);
+      if (item.priceNote) parts.push(`<span class="faint" title="${esc(item.priceNote)}">${esc(item.priceNote)}</span>`);
+      priceCell = parts.length ? parts.join(' ') : '<span class="faint">价格未公开</span>';
+    }
     const modelCell = isManual
       ? (item.qualified ? `<span class="mono">${esc(item.qualified)}</span>` : '<span class="faint">未关联模型</span>')
       : `<span class="mono">${esc(item.qualified)}</span>`;
