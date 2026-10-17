@@ -7,6 +7,24 @@ function readPromoFilter() {
   return $('#promo_filter')?.value || 'active';
 }
 
+function readPromoSearch() {
+  return ($('#promo_q')?.value || '').trim().toLowerCase();
+}
+
+function readPromoProvider() {
+  return $('#promo_provider')?.value || '';
+}
+
+// 供应商筛选下拉：选项来自当前活动列表（自动 + 人工），与状态/模型名称筛选互相独立。
+function renderPromoProviderOptions() {
+  const sel = $('#promo_provider');
+  if (!sel) return;
+  const current = sel.value;
+  const providers = [...new Set(PROMOTIONS.items.map((item) => item.provider).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  sel.innerHTML = '<option value="">全部供应商</option>' + providers.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  if (current && providers.includes(current)) sel.value = current;
+}
+
 function formatPromoDate(value) {
   if (!value) return '—';
   const d = new Date(value);
@@ -44,12 +62,20 @@ function promoSourceLink(item) {
 
 function renderPromotions() {
   const filter = readPromoFilter();
+  const q = readPromoSearch();
+  const provider = readPromoProvider();
   const rows = PROMOTIONS.items.filter((item) => {
     if (filter === 'active') return item.status === 'active' || item.status === 'expired';
     if (filter === 'free') return item.type === 'free' && (item.status === 'active' || item.status === 'expired');
     if (filter === 'discount') return item.type === 'discount' && (item.status === 'active' || item.status === 'expired');
     if (filter === 'manual') return item.kind === 'manual';
     if (filter === 'ended') return item.status === 'ended';
+    return true;
+  }).filter((item) => {
+    // 独立筛选：模型名称（匹配模型 ID 或限定写法，不合并到状态/供应商条件）
+    if (q && !(item.model || '').toLowerCase().includes(q) && !(item.qualified || '').toLowerCase().includes(q)) return false;
+    // 独立筛选：供应商名称
+    if (provider && item.provider !== provider) return false;
     return true;
   });
   $('#promo_active').textContent = PROMOTIONS.activeCount || 0;
@@ -71,6 +97,10 @@ function renderPromotions() {
     const modelCell = isManual
       ? (item.qualified ? `<span class="mono">${esc(item.qualified)}</span>` : '<span class="faint">未关联模型</span>')
       : `<span class="mono">${esc(item.qualified)}</span>`;
+    // 供应商明显标识：彩色徽章展示，未关联供应商的人工活动显示弱化占位
+    const providerBadge = item.provider
+      ? `<span class="promo-provider" title="供应商 ${esc(item.provider)}">${esc(item.displayName || item.provider)}</span>`
+      : '<span class="faint">未关联供应商</span>';
     const actions = isManual
       ? `<button type="button" class="ghost sm" data-action="promo-toggle" data-promo-id="${esc(item.id)}" data-promo-enabled="${item.enabled}" title="${item.enabled ? '停用' : '启用'}">${item.enabled ? '停用' : '启用'}</button>
          <button type="button" class="danger sm" data-action="promo-delete" data-promo-id="${esc(item.id)}" data-promo-title="${esc(item.title)}">删除</button>`
@@ -85,8 +115,9 @@ function renderPromotions() {
     return `<div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:8px; padding:12px 14px; flex-wrap:wrap;">
       <div style="flex:0 0 auto;">${promoTypeBadge(item)}</div>
       <div style="flex:1 1 240px; min-width:200px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">${providerBadge}</div>
         <div style="font-size:14px; font-weight:600;">${esc(item.title)}</div>
-        <div style="margin-top:3px;">${modelCell} <span class="faint" style="font-size:11px">${esc(item.provider ? (item.displayName || item.provider) : '')}</span></div>
+        <div style="margin-top:3px;">${modelCell}</div>
         ${item.description ? `<div class="faint" style="font-size:12px; margin-top:3px; max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap" title="${esc(item.description)}">${esc(item.description)}</div>` : ''}
       </div>
       <div style="flex:0 0 auto; min-width:110px;">${priceCell}</div>
@@ -101,6 +132,7 @@ async function loadPromotions() {
   const r = await api('/admin/api/promotions');
   if (!r || r.error) return toast(r?.error || '加载失败', false);
   PROMOTIONS = r;
+  renderPromoProviderOptions();
   renderPromotions();
 }
 

@@ -96,6 +96,7 @@ document.addEventListener('input', (event) => {
   const element = event.target instanceof Element ? event.target : null;
   if (!element) return;
   if (element.id === 'cat_q') return applyCatalogFilterChange();
+  if (element.id === 'promo_q') return renderPromotions();
   if (element.id === 'rg_search') return renderRgPicker();
   if (element.matches('[data-action="preview-admin-token"]')) return previewTokenStrength();
   if (element.id === 'f_keys') PROVIDER_KEYS_TOUCHED = true;
@@ -117,6 +118,7 @@ document.addEventListener('change', (event) => {
   if (element.dataset.action === 'filter-logs') return Promise.resolve(loadLogs()).catch(handleUiError);
   if (element.dataset.action === 'filter-rg-picker') return renderRgPicker();
   if (element.dataset.action === 'promo-filter') return renderPromotions();
+  if (element.id === 'promo_provider') return renderPromotions();
   if (element.dataset.action === 'rg-toggle-model') return rgToggle(element.dataset.model, element.checked);
   if (element.dataset.action === 'import-config') return Promise.resolve(importCfg(element)).catch(handleUiError);
   if (element.id === 'f_keys') PROVIDER_KEYS_TOUCHED = true;

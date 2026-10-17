@@ -371,3 +371,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .identity-badge { text-align: center; }
   .readonly-banner { font-size: 12px; padding: 9px 11px; }
 }
+
+/* ---- 活动中心：供应商明显标识 ---- */
+.promo-provider {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--mint);
+  border-radius: 10px;
+  background: var(--mint-dim);
+  color: var(--mint);
+  font-family: var(--font-d);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.promo-provider:hover { border-color: var(--button-hover); color: var(--button-hover); }

@@ -259,6 +259,10 @@
         <div class="muted" style="font-size:12px; margin:-4px 0 12px;">
           自动活动来自价格同步（docs 数据源）检测到的官方限时免费 / 折扣 / 限时价，随每日价格同步自动更新；人工活动仅作展示与提醒，不修改模型价格。
         </div>
+        <div class="flex" style="gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center">
+          <input id="promo_q" placeholder="搜索模型名称…" aria-label="按模型名称搜索活动" style="max-width:260px">
+          <select id="promo_provider" aria-label="按供应商筛选活动" style="width:180px"><option value="">全部供应商</option></select>
+        </div>
         <div id="promotions" class="promo-list" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
     </div>
