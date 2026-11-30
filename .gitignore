@@ -9,6 +9,15 @@ metrics.json
 *.log
 gateway.out
 server.out
+
+# 环境变量与密钥材料（示例文件除外）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 # 运行时状态（watchdog 每次启动都在变，不入库）
 gateway.watchdog.status.json
 gateway.watchdog.log

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "gateway": {
+    "host": "127.0.0.1",
+    "port": 8787,
+    "apiKey": "",
+    "adminToken": "",
+    "strategy": "chain",
+    "modelSyncHours": 12,
+    "priceSyncHours": 24,
+    "autoSyncOnMiss": false
+  },
+  "providers": [
+    {
+      "name": "example-provider",
+      "displayName": "示例供应商（OpenAI 兼容）",
+      "type": "apikey",
+      "tier": "paid",
+      "baseURL": "https://api.example.com/v1",
+      "apiKey": "",
+      "enabled": false,
+      "weight": 1,
+      "autoBan": true,
+      "models": [
+        {
+          "id": "example-chat-model",
+          "displayName": "Example Chat Model",
+          "type": "chat",
+          "vision": false,
+          "context": 128000,
+          "output": 8192,
+          "priceIn": 0,
+          "priceOut": 0,
+          "free": false
+        }
+      ]
+    }
+  ],
+  "chains": {
+    "general": [
+      "example-provider/example-chat-model"
+    ]
+  },
+  "tokens": [],
+  "aliases": {},
+  "routeGroups": [],
+  "promotions": []
+}

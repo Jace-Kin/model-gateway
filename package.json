@@ -3,7 +3,29 @@
   "version": "2.0.0",
   "description": "多供应商大模型统一网关：智能路由 + 动态降级 + 令牌管理 + 用量看板 + 渠道自愈 + 配置热重载",
   "main": "server.js",
+  "license": "MIT",
+  "author": "archjasonchenz-design",
+  "homepage": "https://github.com/archjasonchenz-design/model-gateway#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/archjasonchenz-design/model-gateway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/archjasonchenz-design/model-gateway/issues"
+  },
+  "keywords": [
+    "llm-gateway",
+    "ai-gateway",
+    "openai-compatible",
+    "anthropic",
+    "model-router",
+    "fallback",
+    "token-management",
+    "nodejs",
+    "zero-dependency"
+  ],
   "scripts": {
+    "setup": "node scripts/init-config.js",
     "start": "node server.js",
     "test": "node test-engineering-gates.js",
     "test:unit": "node test-engineering-gates.js --group unit",

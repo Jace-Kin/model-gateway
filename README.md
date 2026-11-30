@@ -4,15 +4,32 @@
 >
 > **零第三方依赖**（仅需 Node.js ≥ 18），CommonJS，无需 `npm install`。
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 ## 快速开始
 
 ```bat
+npm run setup        用 config.example.json 生成 config.json，并注入随机网关凭据
 start.bat            启动 watchdog 守护并打开工作台 http://127.0.0.1:8787/admin
 npm run check        完整门禁：lint + 配置只读校验 + 离线测试 + secret scan + 发布清单
 npm run test:coverage  离线测试 + 覆盖率概览
 ```
 
+仓库不含任何凭据。首次运行先执行 `npm run setup`（已存在 `config.json` 时不会覆盖），再在
+`config.json` 填写供应商 `apiKey` 或改用环境变量注入，最后启动网关。
+
 工作台需先在 `/admin/login` 用管理 Token 登录（Token 只在 `config.json` 的 `gateway.adminToken`，不进入 URL 或浏览器存储）。
+
+### 凭据注入方式
+
+| 环境变量 | 作用 |
+|---|---|
+| `MODEL_GATEWAY_CONFIG_PATH` | 配置文件路径（默认 `./config.json`） |
+| `MODEL_GATEWAY_API_KEY` | 网关主 Key（覆盖 `gateway.apiKey`） |
+| `MODEL_GATEWAY_ADMIN_TOKEN` | 工作台管理 Token（覆盖 `gateway.adminToken`） |
+| `MODEL_GATEWAY_KEY_<PROVIDER>` | 供应商 Key；`<PROVIDER>` 为渠道 `name` 转大写、非字母数字转 `_` |
+
+环境变量优先级高于 `config.json`，适合容器或 CI 中不落盘存放凭据。
 
 ## 功能总览
 
@@ -133,3 +150,10 @@ research/legacy/     已归档的历史研究残留（不在发布包内）
 ## 贡献
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。核心不变量（价格只由渠道自有源治理、ModelScope 魔粒计费、凭据不入日志、模型同步默认不删）改动前请务必确认不违反。
+
+## 开源协议
+
+[MIT](LICENSE) © 2026 archjasonchenz-design
+
+可自由使用、修改、分发与商用，保留版权声明即可。仓库内不含任何真实 API Key、管理 Token 或订阅凭据；`config.json`、`state.json`、日志与备份均被 `.gitignore` 排除。
+
