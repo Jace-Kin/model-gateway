@@ -4,7 +4,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const read = file => JSON.parse(fs.readFileSync(path.join(__dirname, file), 'utf8'));
-const cfg = read('config.json');
+// config.json 含本地凭据且被 .gitignore 排除；CI 没有该文件，验收测试应显式跳过而不是报错。
+const HAS_LOCAL_CONFIG = fs.existsSync(path.join(__dirname, 'config.json'));
+const CONFIG_REQUIRED = '需要本地 config.json（含凭据、不入库），仅在本地运行';
+const localTest = (name, fn) => (HAS_LOCAL_CONFIG ? test(name, fn) : test(name, { skip: CONFIG_REQUIRED }, () => {}));
+const cfg = HAS_LOCAL_CONFIG ? read('config.json') : { providers: [] };
 const native = read('launch-evidence-native.json');
 const zenmux = read('launch-evidence-zenmux-final.json');
 const remaining = read('launch-evidence-remaining-final.json');
@@ -24,7 +28,7 @@ const date = value => {
 };
 const outcomes = [];
 
-for (const provider of cfg.providers) test(`evidence acceptance: ${provider.name}`, () => {
+for (const provider of cfg.providers) localTest(`evidence acceptance: ${provider.name}`, () => {
   if (provider.enabled === false) {
     const snapshot = live.providerStatuses.find(p => p.provider === provider.name);
     assert.equal(snapshot?.status, 'disabled');
@@ -105,7 +109,7 @@ for (const provider of cfg.providers) test(`evidence acceptance: ${provider.name
   outcomes.push({ provider: provider.name, outcome: 'documented_blocker' });
 });
 
-test('acceptance totals are explicit and not equivalent to full launch-date coverage', () => {
+localTest('acceptance totals are explicit and not equivalent to full launch-date coverage', () => {
   assert.equal(outcomes.length, cfg.providers.length);
   assert.equal(new Set(outcomes.map(p => p.provider)).size, cfg.providers.length);
   const counts = outcomes.reduce((result, item) => {
