@@ -18,11 +18,23 @@ function tempDir(t) {
 }
 
 function readAcl(aclPath) {
-  const script = "$rules=(Get-Acl -LiteralPath $env:MG_TEST_ACL_PATH).Access; @($rules | ForEach-Object { [pscustomobject]@{ Identity=$_.IdentityReference.Value; Type=$_.AccessControlType.ToString() } }) | ConvertTo-Json -Compress";
-  const output = execFileSync('powershell.exe', ['-NoProfile', '-Command', script], {
+  // 不依赖 Microsoft.PowerShell.Security 模块：GitHub Actions 等环境会把 PSModulePath
+  // 指向 PowerShell 7，Windows PowerShell 5.1 自动加载同名模块时会失败，Get-Acl 不可用。
+  // 这里直接用 .NET 的 ACL API，并用纯字符串输出，避免 ConvertTo-Json 等模块命令。
+  const script = [
+    '$p=$env:MG_TEST_ACL_PATH',
+    'if([System.IO.Directory]::Exists($p)){$acl=[System.IO.Directory]::GetAccessControl($p)}else{$acl=[System.IO.File]::GetAccessControl($p)}',
+    '$out=@()',
+    'foreach($r in $acl.Access){$out+=($r.IdentityReference.Value+"|"+$r.AccessControlType)}',
+    '[Console]::Out.Write($out -join "`n")',
+  ].join(';');
+  const output = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
     encoding: 'utf8', windowsHide: true, timeout: 10000, env: { ...process.env, MG_TEST_ACL_PATH: aclPath },
   });
-  return JSON.parse(output);
+  return String(output || '').split(/\r?\n/).filter(Boolean).map((line) => {
+    const [Identity, Type] = line.split('|');
+    return { Identity, Type };
+  });
 }
 
 function assertRestricted(aclPath) {
